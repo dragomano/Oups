@@ -1,82 +1,190 @@
-// Assemble the portable distribution: Oups.exe + locales/ next to it,
-// zipped into dist/Oups_<version>_win64.zip.
-// Run after `pnpm tauri build --no-bundle` (or use `pnpm dist`, which runs both).
-import { execSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import {
+  chmodSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import process from "node:process";
 
-const root = process.cwd();
+const desktopDir = "desktop";
+const localeDir = path.join(desktopDir, "locales");
+const app = JSON.parse(readFileSync(path.join(desktopDir, "app.json"), "utf8"));
+const english = JSON.parse(readFileSync(path.join(localeDir, "en.json"), "utf8"));
+const arch = execFileSync("go", ["env", "GOARCH"], { cwd: desktopDir, encoding: "utf8" }).trim();
+const suffix = `${app.name}_${app.version}_${process.argv[3] ?? arch}`;
+const output = path.resolve("dist");
+const metadata = path.resolve("bin/metadata");
+const copy = (from, to) => cpSync(from, to, { recursive: true });
 
-// Rule: the app version lives ONLY in src-tauri/Cargo.toml ([package] version).
-const cargo = readFileSync(path.join(root, "src-tauri", "Cargo.toml"), "utf8");
-const versionMatch = /^version\s*=\s*"([^"]+)"/m.exec(cargo);
-if (!versionMatch) {
-  console.error("Could not read version from src-tauri/Cargo.toml");
-  process.exit(1);
-}
-const version = versionMatch[1];
-
-// Cargo names the binary after the package (`scheduler`); the portable
-// artifact carries the display name from tauri.conf.json (productName).
-const exe = ["scheduler.exe", "Scheduler.exe"]
-  .map((n) => path.join(root, "src-tauri", "target", "release", n))
-  .find((p) => existsSync(p));
-if (!exe) {
-  console.error("Release binary not found in src-tauri/target/release/");
-  console.error("Run `pnpm tauri build --no-bundle` first (or use `pnpm dist`).");
-  process.exit(1);
+function run(command, args, options = {}) {
+  execFileSync(command, args, { stdio: "inherit", ...options });
 }
 
-const stageDir = path.join(root, "dist", "Oups");
-try {
-  rmSync(stageDir, { recursive: true, force: true });
-} catch {
-  console.error(`Cannot clear ${stageDir} — the app is likely running from it.`);
-  console.error("Close Oups.exe and run `pnpm dist` again.");
-  process.exit(1);
+function portable() {
+  const staging = path.join(output, app.name);
+  mkdirSync(staging, { recursive: true });
+  copy(`bin/${app.name}.exe`, path.join(staging, `${app.name}.exe`));
+  copy(localeDir, path.join(staging, "locales"));
+  copy("LICENSE", path.join(staging, "LICENSE.txt"));
+  const files = [`${app.name}.exe`, "locales", "LICENSE.txt"];
+  if (existsSync("oups.wav")) {
+    copy("oups.wav", path.join(staging, "oups.wav"));
+    files.push("oups.wav");
+  }
+  run(
+    "powershell.exe",
+    [
+      "-NoProfile",
+      "-Command",
+      "Compress-Archive -LiteralPath ($env:OUPS_ZIP_FILES -split '\\|') -DestinationPath $env:OUPS_ZIP_TARGET -Force",
+    ],
+    {
+      cwd: staging,
+      env: {
+        ...process.env,
+        OUPS_ZIP_FILES: files.join("|"),
+        OUPS_ZIP_TARGET: path.join(output, `${suffix}_windows.zip`),
+      },
+    },
+  );
 }
-mkdirSync(stageDir, { recursive: true });
 
-const stagedExe = path.join(stageDir, "Oups.exe");
-cpSync(exe, stagedExe);
-cpSync(path.join(root, "locales"), path.join(stageDir, "locales"), { recursive: true });
-cpSync(path.join(root, "LICENSE"), path.join(stageDir, "LICENSE.txt"));
-
-// The sound is optional: include it only when supplied in the project root.
-const sound = path.join(root, "oups.wav");
-if (existsSync(sound)) {
-  cpSync(sound, path.join(stageDir, "oups.wav"));
+function packageMac() {
+  const bundle = path.join(output, `${app.name}.app`);
+  const contents = path.join(bundle, "Contents");
+  const macOS = path.join(contents, "MacOS");
+  const resources = path.join(contents, "Resources");
+  mkdirSync(macOS, { recursive: true });
+  mkdirSync(resources, { recursive: true });
+  copy(`bin/${app.name}`, path.join(macOS, app.name));
+  copy(path.join(metadata, "Info.plist"), path.join(contents, "Info.plist"));
+  copy(path.join(metadata, "macos"), resources);
+  copy(localeDir, path.join(resources, "locales"));
+  copy(path.join(desktopDir, "assets/icon.icns"), path.join(resources, "icon.icns"));
+  const image = path.join(output, `${suffix}_macos.dmg`);
+  if (process.platform === "darwin") {
+    run("codesign", ["--force", "--sign", "-", bundle]);
+    run("hdiutil", ["create", "-ov", "-format", "UDZO", "-volname", app.name, "-srcfolder", bundle, image]);
+  } else {
+    run("rcodesign", ["sign", bundle]);
+    const staging = mkdtempSync(path.join(tmpdir(), "oups-dmg-"));
+    try {
+      copy(bundle, path.join(staging, path.basename(bundle)));
+      run("go", [
+        "run",
+        "github.com/leaanthony/dmg/examples/purego-dmg@v0.0.0-20260731074841-5c28840cf819",
+        staging,
+        image,
+        app.name,
+      ]);
+    } finally {
+      rmSync(staging, { recursive: true, force: true });
+    }
+  }
 }
 
-// Optional UPX compression (the exe is ~2x smaller). Used automatically when
-// `upx` is on PATH; note that some antivirus tools flag UPX-packed binaries.
-let upxPath = null;
-try {
-  // "ignore" on stderr keeps the "file not found" message of `where` quiet.
-  upxPath = execSync("where upx", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
-    .split(/\r?\n/)[0]
-    .trim();
-} catch {
-  // upx not installed — skip compression
+function packageLinux() {
+  const slug = app.name.toLowerCase();
+  const appDir = path.join(output, `${app.name}.AppDir`);
+  const usr = path.join(appDir, "usr");
+  const desktop = `${app.name}.desktop`;
+  const metainfo = `${app.identifier}.metainfo.xml`;
+  const files = [
+    [`bin/${app.name}`, `bin/${app.name}`],
+    [path.join(desktopDir, "assets/128x128.png"), `share/icons/hicolor/128x128/apps/${app.name}.png`],
+    [path.join(metadata, desktop), `share/applications/${desktop}`],
+    [path.join(metadata, metainfo), `share/metainfo/${metainfo}`],
+    ["LICENSE", `share/doc/${slug}/copyright`],
+    ...readdirSync(localeDir)
+      .filter((name) => name.endsWith(".json"))
+      .map((name) => [path.join(localeDir, name), `share/${slug}/locales/${name}`]),
+  ];
+  writeFileSync(
+    path.join(metadata, desktop),
+    [
+      "[Desktop Entry]",
+      "Type=Application",
+      `Name=${app.name}`,
+      `Exec=${app.name}`,
+      `Icon=${app.name}`,
+      `Comment=${english.distribution.summary}`,
+      "Categories=Office;",
+      "Terminal=false",
+      "",
+    ].join("\n"),
+  );
+  const nfpm = path.join(metadata, "nfpm.json");
+  writeFileSync(
+    nfpm,
+    JSON.stringify({
+      name: slug,
+      arch,
+      platform: "linux",
+      version: app.version,
+      maintainer: app.author,
+      description: english.distribution.summary,
+      homepage: app.repository,
+      license: app.license,
+      section: "utils",
+      priority: "optional",
+      deb: { compression: "xz" },
+      depends: ["libgtk-3-0", "libwebkit2gtk-4.1-0"],
+      contents: files.map(([src, dst]) => ({ src, dst: `/usr/${dst}` })),
+    }),
+  );
+  run("wails3", [
+    "tool",
+    "package",
+    "-format",
+    "deb",
+    "-name",
+    `${slug}_${app.version}_${arch}`,
+    "-config",
+    nfpm,
+    "-out",
+    output,
+  ]);
+
+  for (const [src, dst] of files) {
+    const destination = path.join(usr, dst);
+    mkdirSync(path.dirname(destination), { recursive: true });
+    copy(src, destination);
+  }
+  copy(path.join(metadata, desktop), path.join(appDir, desktop));
+  copy(path.join(desktopDir, "assets/128x128.png"), path.join(appDir, `${app.name}.png`));
+  const launcher = path.join(appDir, "AppRun");
+  writeFileSync(
+    launcher,
+    `#!/bin/sh
+exec "$(dirname "$0")/usr/bin/${app.name}" "$@"
+`,
+  );
+  chmodSync(launcher, 0o755);
+  const imageArgs = ["--comp", "zstd", "--mksquashfs-opt=-Xcompression-level", "--mksquashfs-opt=19"];
+  if (process.env.APPIMAGE_RUNTIME_FILE) imageArgs.push("--runtime-file", process.env.APPIMAGE_RUNTIME_FILE);
+  run("appimagetool", [...imageArgs, appDir, path.join(output, `${suffix}.AppImage`)], {
+    env: { ...process.env, ARCH: { amd64: "x86_64", arm64: "aarch64" }[arch] ?? arch },
+  });
 }
-if (upxPath) {
-  console.log("Compressing Oups.exe with UPX (--best --lzma)...");
-  execSync(`"${upxPath}" --best --lzma -q "${stagedExe}"`, { stdio: "inherit" });
+
+mkdirSync(output, { recursive: true });
+if (process.argv[2] === "portable" && process.platform === "win32") {
+  portable();
+} else if (
+  (process.argv[2] === "package" && process.platform === "darwin") ||
+  process.argv[2] === "package-macos"
+) {
+  packageMac();
+} else if (process.argv[2] === "package" && process.platform === "linux") {
+  packageLinux();
 } else {
-  console.log("upx not found on PATH — skipping exe compression.");
+  throw new Error("Use the portable task on Windows or the package task on macOS or Linux.");
 }
-
-// The portable build is x64 Windows only, so the name carries the target.
-const zipPath = path.join(root, "dist", `Oups_${version}_win64.zip`);
-rmSync(zipPath, { force: true });
-
-// PowerShell Compress-Archive is always available on Windows.
-execSync(
-  `powershell -NoProfile -Command "Compress-Archive -Path '${stageDir}\\*' -DestinationPath '${zipPath}' -Force"`,
-  { stdio: "inherit" },
-);
-
-console.log("\nPortable build ready:");
-console.log(`  folder: ${stageDir}`);
-console.log(`  zip:    ${zipPath}`);

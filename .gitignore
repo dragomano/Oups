@@ -3,10 +3,7 @@ node_modules
 /build
 /dist
 /.svelte-check
-/.svelte-kit
-/.zcode
 /.vscode
-.sharrowkin
 /package
 .env
 .env.*
@@ -19,5 +16,6 @@ vite.config.ts.timestamp-*
 /reminders.db-wal
 /reminders.db-shm
 
-# locales copied into src-tauri by CI before bundled builds
-src-tauri/locales/
+/desktop/web/dist
+/bin
+/desktop/*.syso

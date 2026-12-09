@@ -1,0 +1,14 @@
+{
+  "name": "Oups",
+  "version": "0.3.0",
+  "identifier": "com.toster.oups",
+  "repository": "https://github.com/dragomano/Oups",
+  "window": {
+    "width": 1000,
+    "height": 660,
+    "minWidth": 660,
+    "minHeight": 440
+  },
+  "author": "Bugo",
+  "license": "MIT"
+}

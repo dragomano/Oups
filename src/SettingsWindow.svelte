@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
+  import { desktopWindow } from "./lib/desktop";
   import Settings from "./components/Settings.svelte";
   import { api, type LocaleInfo, type SettingsView } from "./lib/api";
   import { loadLocale } from "./lib/i18n.svelte";
@@ -11,8 +11,9 @@
   let content = $state<{ settings: SettingsView; locales: LocaleInfo[] }>();
 
   onMount(async () => {
-    const [settings, locales] = await Promise.all([
+    const [settings, , locales] = await Promise.all([
       api.getSettings(),
+      api.prepareWindow(),
       api.listLocales().catch((error) => {
         console.error("failed to list locales", error);
         return [];
@@ -33,6 +34,7 @@
 
 {#if content}
   <div use:fitContent>
-    <Settings {...content} {nativeFrame} onClose={() => void getCurrentWebviewWindow().close()} />
+    <Settings {...content} {nativeFrame} onClose={() => void desktopWindow.Close()} />
   </div>
 {/if}
+

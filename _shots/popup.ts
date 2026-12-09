@@ -20,7 +20,7 @@ async function run() {
   await waitFor(".wrap:not(.muted)", "the popup");
   // The window is revealed at the end of the component's own mount sequence,
   // once it is fitted to its content: the controls are exercised only then.
-  while (!invoked.some((call) => call.command === "popup_window_ready")) {
+  while (!invoked.some((call) => call.command === "WindowReady")) {
     await new Promise((resolve) => setTimeout(resolve, 25));
   }
   await verifySnoozeControls();

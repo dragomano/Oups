@@ -15,7 +15,7 @@ import { declinedWord, everyPrefix, formatUnit, recurrenceText } from "./time";
  * language is a data change, so the only way to break it is bad data.
  */
 
-const LOCALES = join(__dirname, "..", "..", "locales");
+const LOCALES = join(__dirname, "..", "..", "desktop/locales");
 
 /** Files that ship in locales/, e.g. ["ar", "de", "en", "pl", "ru"]. */
 function shippedCodes(): string[] {

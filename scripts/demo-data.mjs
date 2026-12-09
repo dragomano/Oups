@@ -2,7 +2,7 @@
 //
 // Scheduling dates in these files are RELATIVE ("+2h", "-6d19h", "-30d"): the
 // app's JSON import materializes them against the import moment
-// (commands.rs -> insert_imported -> relative::resolve_reminder), so a checkout
+// (Store.Import and resolveOffset), so a checkout
 // of any age imports as the same live dataset. Absolute timestamps would decay:
 // the importer recomputes `next_due` from the recurrence rule only, and a
 // one-shot whose start has passed fires on the first scheduler tick, pops up
@@ -47,7 +47,7 @@ function weekday(d) {
 
 /**
  * Millisecond delta as a relative offset for the importer: "+2h", "-6d19h",
- * "-30d". Days, hours, minutes, in that order — see src-tauri/src/relative.rs,
+ * "-30d". Days, hours, minutes, in that order — see desktop/internal/reminders/import.go,
  * which resolves the offset against the moment of import.
  */
 function rel(ms) {

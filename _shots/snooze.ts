@@ -69,15 +69,15 @@ export async function verifySnoozeControls() {
     form.requestSubmit();
     await paint();
     const call = invoked.at(-1);
-    const command = runtime.popup === "missed" ? "snooze_missed_all" : "snooze_reminder";
+    const command = runtime.popup === "missed" ? "SnoozeMissedAll" : "Snooze";
     if (
       call?.command !== command ||
-      call.args?.count !== Number(count.value) ||
-      call.args?.unit !== selected
+      call.args.at(-2) !== Number(count.value) ||
+      call.args.at(-1) !== selected
     ) {
       throw new Error("snooze IPC did not receive the selected count and unit");
     }
-    if (runtime.popup !== "missed" && typeof call.args?.id !== "string") {
+    if (runtime.popup !== "missed" && typeof call.args[0] !== "string") {
       throw new Error("single snooze lost the reminder ID");
     }
   }
@@ -95,6 +95,15 @@ export async function verifySnoozeControls() {
     if (bounds.left < 0 || bounds.right > window.innerWidth + 1 || bounds.bottom > window.innerHeight + 1) {
       throw new Error("snooze controls do not fit the minimum popup width");
     }
+  }
+  const close = row.closest(".actions")?.querySelector(":scope > button");
+  const fields = [count, trigger, apply].map((control) => control.getBoundingClientRect());
+  const [first, ...others] = fields.map((bounds) => bounds.top + bounds.height / 2);
+  if (others.some((center) => Math.abs(center - first) > 1)) {
+    throw new Error("snooze controls wrap at the minimum popup width");
+  }
+  if (!close || close.getBoundingClientRect().top < fields[2].bottom) {
+    throw new Error("close button is not below the snooze controls");
   }
   if (frame) frame.style.width = originalWidth ?? "";
   await paint();

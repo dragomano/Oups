@@ -1,25 +1,25 @@
 /**
- * Stubs for the Tauri bridge. The components are the real ones — only `invoke`
+ * Stubs for the Wails bridge. The components are the real ones — only `invoke`
  * is replaced, so the screenshots show the app and not a mock-up of it.
  */
 
-import ar from "../../locales/ar.json";
-import de from "../../locales/de.json";
-import en from "../../locales/en.json";
-import es from "../../locales/es.json";
-import pl from "../../locales/pl.json";
-import ru from "../../locales/ru.json";
-import uk from "../../locales/uk.json";
-import tauriConfig from "../../src-tauri/tauri.conf.json";
+import appInfo from "../../desktop/app.json";
+import ar from "../../desktop/locales/ar.json";
+import de from "../../desktop/locales/de.json";
+import en from "../../desktop/locales/en.json";
+import es from "../../desktop/locales/es.json";
+import pl from "../../desktop/locales/pl.json";
+import ru from "../../desktop/locales/ru.json";
+import uk from "../../desktop/locales/uk.json";
 import { activeReminders, completedReminders, popupReminders } from "../dataset";
 import { runtime } from "../runtime";
 
 const LOCALES: Record<string, Record<string, unknown>> = { ar, de, en, es, pl, ru, uk };
 
 /** The display name, from the same source the app reads it from. */
-const APP_NAME = tauriConfig.productName ?? tauriConfig.identifier;
+const APP_NAME = appInfo.name;
 
-export const invoked: { command: string; args?: Record<string, unknown> }[] = [];
+export const invoked: { command: string; args: unknown[] }[] = [];
 
 /** What `list_reminders` returns for the scene being captured. */
 function rows() {
@@ -28,20 +28,20 @@ function rows() {
   return [...activeReminders(runtime.lang), ...completedReminders(runtime.lang)];
 }
 
-export async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
+export async function call<T>(cmd: string, ...args: unknown[]): Promise<T> {
   // Match the IPC boundary: keep a serializable snapshot, not reactive proxies.
-  invoked.push({ command: cmd, args: args ? JSON.parse(JSON.stringify(args)) : undefined });
+  invoked.push({ command: cmd, args: JSON.parse(JSON.stringify(args)) });
   switch (cmd) {
-    case "set_autostart":
-      return Boolean(args?.enabled) as T;
-    case "get_editor_reminder":
+    case "SetAutostart":
+      return Boolean(args[0]) as T;
+    case "GetEditorReminder":
       if (new URLSearchParams(window.location.search).get("draft") === "new") return null as T;
       return (activeReminders(runtime.lang).find((reminder) => reminder.recurrence.type === "monthly") ??
         null) as T;
-    case "list_reminders":
+    case "ListReminders":
       return rows() as T;
 
-    case "get_settings":
+    case "GetSettings":
       // Light theme with the default accent — what every screenshot shows.
       return {
         language: runtime.lang,
@@ -52,23 +52,24 @@ export async function invoke<T>(cmd: string, args?: Record<string, unknown>): Pr
         popupCorner: "bottom-right",
       } as T;
 
-    case "get_locale":
-      return (LOCALES[String(args?.lang)] ?? en) as T;
+    case "GetLocale":
+      return (LOCALES[String(args[0])] ?? en) as T;
 
-    case "list_locales":
+    case "ListLocales":
       // The real list is derived from the folder and sorted by code.
       return Object.keys(LOCALES)
         .sort()
         .map((code) => ({ code, name: (LOCALES[code].meta as { name: string }).name })) as T;
 
-    case "get_popup_data":
+    case "GetPopupData":
       return (
         runtime.popup === "missed"
           ? { kind: "missed", reminders: popupReminders(runtime.lang, "missed") }
           : { kind: "single", reminder: popupReminders(runtime.lang, "single")[0] }
       ) as T;
 
-    case "fit_popup_window":
+    case "FitWindow":
+      if (runtime.popup !== "missed") return undefined as T;
       // The real command resizes the window; here the shell owns the popup's
       // frame and answers once it has applied the height.
       return new Promise<T>((resolve) => {
@@ -78,20 +79,20 @@ export async function invoke<T>(cmd: string, args?: Record<string, unknown>): Pr
           resolve(undefined as T);
         };
         window.addEventListener("message", fitted);
-        window.parent.postMessage({ type: "fit-popup", height: args?.height }, "*");
+        window.parent.postMessage({ type: "fit-popup", height: args[0] }, "*");
       });
 
     case "window_maximized":
       // The captured window is never maximized, so the caption shows maximize.
       return false as T;
 
-    case "window_backdrop":
+    case "WindowBackdrop":
       // A browser has no system material behind it, so the app keeps its
       // solid layers in the screenshots.
       return false as T;
 
-    case "app_name":
-      // The name is not translatable: it comes from productName, never from a
+    case "AppName":
+      // The name is not translatable: it comes from app.json, never from a
       // locale file.
       return APP_NAME as T;
 
@@ -100,3 +101,14 @@ export async function invoke<T>(cmd: string, args?: Record<string, unknown>): Pr
       return undefined as T;
   }
 }
+
+export function listen(): () => void {
+  return () => {};
+}
+
+export const desktopWindow = {
+  Close: async () => {},
+  Minimise: async () => {},
+  ToggleMaximise: async () => {},
+  IsMaximised: async () => false,
+};

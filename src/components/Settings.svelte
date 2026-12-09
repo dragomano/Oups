@@ -93,8 +93,8 @@
   <div class="settings-dialog" bind:this={dialog} role="dialog" aria-modal="true" tabindex="-1"
     aria-label={t("settings.title")} aria-describedby={id}>
     {#if !nativeFrame}
-      <header class="settings-head" data-tauri-drag-region>
-        <h2 data-tauri-drag-region>{t("settings.title")}</h2>
+      <header class="settings-head" data-window-drag>
+        <h2 data-window-drag>{t("settings.title")}</h2>
         <button class="icon close" type="button" onclick={onClose} aria-label={t("settings.close")}>
           <X size={16} aria-hidden="true" />
         </button>
@@ -340,3 +340,4 @@
     .settings-footer { margin-inline: 16px; padding-block: 14px; }
   }
 </style>
+

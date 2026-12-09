@@ -9,7 +9,7 @@
  * Chrono works on naive local time, so the arithmetic below runs on "naive"
  * milliseconds (the wall-clock fields reinterpreted as UTC) rather than on real
  * instants. That keeps a DST switch from shifting an occurrence by an hour,
- * exactly like the Rust side.
+ * exactly like the Go backend.
  */
 
 import en from "../demo/reminders.en.json";
@@ -145,7 +145,7 @@ export function parseOffset(value: string): number | null {
   return sign === "-" ? -total : total;
 }
 
-/** Materialize one field; absolute stamps are left alone, like the Rust side. */
+/** Materialize one field; absolute stamps are left alone, like the Go backend. */
 function resolveField(value: string, nowMs: number): string {
   const offset = parseOffset(value);
 

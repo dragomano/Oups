@@ -9,8 +9,8 @@
       "**/*.mjs",
       "**/*.json",
       "!**/dist",
-      "!**/.sharrowkin",
-      "!**/src-tauri",
+      "!**/web/dist",
+      "!**/bin",
       "!**/.svelte-check",
       "!**/src/**/*.svelte",
       "!**/pnpm-lock.yaml"

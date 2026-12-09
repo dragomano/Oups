@@ -1,5 +1,5 @@
-import { listen } from "@tauri-apps/api/event";
 import { api, type Reminder } from "./api";
+import { listen } from "./desktop";
 
 export const store = $state<{ reminders: Reminder[]; loaded: boolean }>({
   reminders: [],
@@ -17,6 +17,6 @@ export async function refresh() {
 }
 
 export async function initState() {
-  await listen("reminders-changed", refresh);
+  listen("reminders-changed", refresh);
   await refresh();
 }

@@ -130,14 +130,15 @@
   }
 
   async function del() {
-    if (!src) return;
-    if (confirm(t("msg.delete_confirm"))) {
-      try {
-        await api.deleteReminder(src.id);
-        onClose();
-      } catch (error) {
-        alert(t("msg.action_failed", { err: String(error) }));
-      }
+    if (!src || saving) return;
+    saving = true;
+    try {
+      await api.deleteReminder(src.id);
+      onClose();
+    } catch (error) {
+      alert(t("msg.action_failed", { err: String(error) }));
+    } finally {
+      saving = false;
     }
   }
 
@@ -153,8 +154,8 @@
 <div role="dialog" aria-modal="true" aria-label={dialogTitle}>
 <form class="dialog reminder-editor" bind:this={form} novalidate onsubmit={(event) => { event.preventDefault(); void save(); }}>
   {#if !nativeFrame}
-    <header class="editor-head" data-tauri-drag-region>
-      <h1 data-tauri-drag-region>{dialogTitle}</h1>
+    <header class="editor-head" data-window-drag>
+      <h1 data-window-drag>{dialogTitle}</h1>
       <button class="icon close editor-close" type="button" onclick={onClose} aria-label={t("settings.close")}>
         <X size={16} aria-hidden="true" />
       </button>
@@ -251,7 +252,7 @@
   </div>
     <div class="footer">
       {#if !isNew}
-        <button type="button" class="danger delete" onclick={del} aria-label={t("editor.delete")}><Trash2 size={16} aria-hidden="true" /><span>{t("editor.delete")}</span></button>
+        <button type="button" class="danger delete" disabled={saving} onclick={del} aria-label={t("editor.delete")}><Trash2 size={16} aria-hidden="true" /><span>{t("editor.delete")}</span></button>
       {/if}
       <span class="spacer"></span>
       <button type="button" onclick={onClose} aria-label={t("editor.cancel")}>{t("editor.cancel")}</button>
@@ -417,3 +418,4 @@
     .editor-close { inline-size: 44px; block-size: 44px; }
   }
 </style>
+

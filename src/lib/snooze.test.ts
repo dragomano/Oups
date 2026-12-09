@@ -7,7 +7,9 @@ import { formatUnit } from "./time";
 
 function useLocale(code: string) {
   i18n.lang = code;
-  i18n.dict = JSON.parse(readFileSync(join(__dirname, "..", "..", "locales", `${code}.json`), "utf8"));
+  i18n.dict = JSON.parse(
+    readFileSync(join(__dirname, "..", "..", "desktop/locales", `${code}.json`), "utf8"),
+  );
 }
 
 describe("snooze count", () => {

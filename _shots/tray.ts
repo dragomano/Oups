@@ -5,28 +5,22 @@
 
 import "./freeze-clock";
 import "./no-motion";
+import conf from "../desktop/app.json";
+import aboutIcon from "../desktop/assets/32x32.png";
+import openIcon from "../desktop/assets/menu/app-window.png";
+import newIcon from "../desktop/assets/menu/bell-plus.png";
+import quitIcon from "../desktop/assets/menu/power.png";
+import settingsIcon from "../desktop/assets/menu/settings.png";
 import { loadLocale, t } from "../src/lib/i18n.svelte";
-import cargo from "../src-tauri/Cargo.toml?raw";
-import aboutIcon from "../src-tauri/icons/32x32.png";
-import openIcon from "../src-tauri/icons/menu/app-window.png";
-import newIcon from "../src-tauri/icons/menu/bell-plus.png";
-import quitIcon from "../src-tauri/icons/menu/power.png";
-import settingsIcon from "../src-tauri/icons/menu/settings.png";
-import conf from "../src-tauri/tauri.conf.json";
 import { readParams, runtime } from "./runtime";
 import { paint, ready } from "./wait";
 
 readParams();
 
-/** The version lives ONLY in Cargo.toml — the menu reads it from there too. */
-function appVersion(): string {
-  return cargo.match(/^version\s*=\s*"([^"]+)"/m)?.[1] ?? "";
-}
-
 type Item = { label: string; icon: string } | "separator";
 
 function menu(): Item[] {
-  const about = `${conf.productName} ${appVersion()}`;
+  const about = `${conf.name} ${conf.version}`;
   return [
     { label: about, icon: aboutIcon },
     "separator",

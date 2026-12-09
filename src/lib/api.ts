@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { call, desktopWindow } from "./desktop";
 
 export type Priority = "low" | "normal" | "high" | "critical";
 /** Main-window view tabs. */
@@ -52,48 +52,45 @@ export interface LocaleInfo {
 }
 
 export const api = {
-  mainWindowReady: () => invoke<void>("main_window_ready"),
-  popupWindowReady: () => invoke<void>("popup_window_ready"),
-  /** Grows the popup to the content height it measured (clamped to the work area). */
-  fitPopupWindow: (height: number) => invoke<void>("fit_popup_window", { height }),
-  windowControl: (action: WindowControl) => invoke<void>("window_control", { action }),
-  windowMaximized: () => invoke<boolean>("window_maximized"),
-  /** Whether the system material (Mica) shows behind the main window. */
-  windowBackdrop: () => invoke<boolean>("window_backdrop"),
-  /** The app's display name (productName), not translatable. */
-  appName: () => invoke<string>("app_name"),
-
-  /** Opens a link from a note in the system handler (browser / mail client). */
-  openExternal: (url: string) => invoke<void>("open_external", { url }),
-  openSettings: () => invoke<void>("open_settings"),
-  fitSettingsWindow: (height: number) => invoke<void>("fit_settings_window", { height }),
+  prepareWindow: () => call<void>("PrepareWindow", window.devicePixelRatio),
+  mainWindowReady: () => call<void>("WindowReady"),
+  popupWindowReady: () => call<void>("WindowReady"),
+  fitPopupWindow: (height: number) => call<void>("FitWindow", height, window.devicePixelRatio),
+  windowControl: (action: WindowControl) => {
+    switch (action) {
+      case "minimize":
+        return desktopWindow.Minimise();
+      case "toggle-maximize":
+        return desktopWindow.ToggleMaximise();
+      case "close":
+        return desktopWindow.Close();
+    }
+  },
+  windowMaximized: () => desktopWindow.IsMaximised(),
+  windowBackdrop: () => call<boolean>("WindowBackdrop"),
+  appName: () => call<string>("AppName"),
+  openExternal: (url: string) => call<void>("OpenExternal", url),
+  openSettings: () => call<void>("OpenSettings"),
+  fitSettingsWindow: (height: number) => call<void>("FitWindow", height, window.devicePixelRatio),
   openEditor: (reminder: Reminder | null = null, duplicate = false) =>
-    invoke<void>("open_editor", { reminder, duplicate }),
-  getEditorReminder: () => invoke<Reminder | null>("get_editor_reminder"),
-  fitEditorWindow: (height: number) => invoke<void>("fit_editor_window", { height }),
-  listReminders: () => invoke<Reminder[]>("list_reminders"),
-  upsertReminder: (reminder: Reminder) => invoke<Reminder>("upsert_reminder", { reminder }),
-  deleteReminder: (id: string) => invoke<void>("delete_reminder", { id }),
-  setEnabled: (id: string, enabled: boolean) => invoke<Reminder>("set_reminder_enabled", { id, enabled }),
-  setCompleted: (id: string, completed: boolean) =>
-    invoke<Reminder>("set_reminder_completed", { id, completed }),
-  snooze: (id: string, count: number, unit: SnoozeUnit) =>
-    invoke<void>("snooze_reminder", { id, count, unit }),
-  snoozeMissedAll: (count: number, unit: SnoozeUnit) => invoke<void>("snooze_missed_all", { count, unit }),
-  getPopupData: () => invoke<PopupData>("get_popup_data"),
-  dismissMissed: () => invoke<void>("dismiss_missed"),
-  dismissMissedOne: (id: string) => invoke<void>("dismiss_missed_one", { id }),
-  getSettings: () => invoke<SettingsView>("get_settings"),
-  setSettings: (settings: {
-    language: string;
-    closeToTray: boolean;
-    theme: string;
-    accent: string;
-    popupCorner: string;
-  }) => invoke<void>("set_settings", { settings }),
-  setAutostart: (enabled: boolean) => invoke<boolean>("set_autostart", { enabled }),
-  getLocale: (lang: string) => invoke<Record<string, unknown>>("get_locale", { lang }),
-  listLocales: () => invoke<LocaleInfo[]>("list_locales"),
-  exportReminders: (path: string) => invoke<number>("export_reminders", { path }),
-  importReminders: (path: string) => invoke<number>("import_reminders", { path }),
+    call<void>("OpenEditor", reminder, duplicate),
+  getEditorReminder: () => call<Reminder | null>("GetEditorReminder"),
+  fitEditorWindow: (height: number) => call<void>("FitWindow", height, window.devicePixelRatio),
+  listReminders: () => call<Reminder[]>("ListReminders"),
+  upsertReminder: (reminder: Reminder) => call<Reminder>("UpsertReminder", reminder),
+  deleteReminder: (id: string) => call<void>("DeleteReminder", id),
+  setEnabled: (id: string, enabled: boolean) => call<Reminder>("SetEnabled", id, enabled),
+  setCompleted: (id: string, completed: boolean) => call<Reminder>("SetCompleted", id, completed),
+  snooze: (id: string, count: number, unit: SnoozeUnit) => call<void>("Snooze", id, count, unit),
+  snoozeMissedAll: (count: number, unit: SnoozeUnit) => call<void>("SnoozeMissedAll", count, unit),
+  getPopupData: () => call<PopupData>("GetPopupData"),
+  dismissMissed: () => call<void>("DismissMissed"),
+  dismissMissedOne: (id: string) => call<void>("DismissMissedOne", id),
+  getSettings: () => call<SettingsView>("GetSettings"),
+  setSettings: (settings: Omit<SettingsView, "autostartEnabled">) => call<void>("SetSettings", settings),
+  setAutostart: (enabled: boolean) => call<boolean>("SetAutostart", enabled),
+  getLocale: (lang: string) => call<Record<string, unknown>>("GetLocale", lang),
+  listLocales: () => call<LocaleInfo[]>("ListLocales"),
+  exportReminders: () => call<number | null>("ExportReminders"),
+  importReminders: () => call<number | null>("ImportReminders"),
 };

@@ -213,7 +213,7 @@ describe("recurrenceText", () => {
     // most firings land on the 28th (the next run shows which).
     expect(recurrenceText({ type: "yearly", month: 2, day: 29 })).toBe("Ежегодно 29 февраля");
     // An impossible day falls back to the last day of that month, exactly like
-    // `recurrence.rs::clamp_day`, instead of rolling into March.
+    // `clampedDate in Go`, instead of rolling into March.
     expect(recurrenceText({ type: "yearly", month: 2, day: 31 })).toBe("Ежегодно 29 февраля");
   });
 

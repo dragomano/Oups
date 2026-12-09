@@ -42,9 +42,7 @@
   }
 
   function del() {
-    if (confirm(t("msg.delete_confirm"))) {
-      api.deleteReminder(r.id).catch((error) => alert(t("msg.action_failed", { err: String(error) })));
-    }
+    api.deleteReminder(r.id).catch((error) => alert(t("msg.action_failed", { err: String(error) })));
   }
 </script>
 

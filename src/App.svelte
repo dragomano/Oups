@@ -1,7 +1,8 @@
 <script lang="ts">
+  import X from "@lucide/svelte/icons/x";
   import { onMount, tick } from "svelte";
-  import { listen } from "@tauri-apps/api/event";
-  import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
+  import appIcon from "../desktop/assets/32x32.png";
+  import { listen } from "./lib/desktop";
   import Toolbar from "./components/Toolbar.svelte";
   import TitleBar from "./components/TitleBar.svelte";
   import ReminderList from "./components/ReminderList.svelte";
@@ -16,6 +17,9 @@
   const viewId = $props.id();
   const views = ["active", "done", "matrix"] as const;
   let content: HTMLElement;
+  let transferDialog: HTMLDialogElement;
+  let transferPending = false;
+  let transferMessage = $state("");
   let query = $state("");
   let view = $state<View>("active");
   let appName = $state("");
@@ -31,20 +35,18 @@
     // translucent layers or solid ones. Asked before the window is revealed,
     // so the first frame is already the final look.
     applyBackdrop(await api.windowBackdrop().catch(() => false));
-    // The display name for the title strip. It comes from productName, not
+    // The display name for the title strip. It comes from app metadata, not
     // from a locale file, so it is fetched before the window is revealed.
     appName = await api.appName().catch(() => "");
     await loadLocale(s.language);
     await initState();
-    listen("menu-new-reminder", () => openNew());
-    listen("menu-open-settings", openSettings);
     listen("settings-changed", async () => {
       const settings = await api.getSettings();
       applyTheme(settings.theme, settings.accent);
       applyBackdrop(await api.windowBackdrop().catch(() => false));
       await loadLocale(settings.language);
     });
-    // The window is created hidden (tauri.conf.json); reveal it only once the
+    // The window is created hidden; reveal it only once the
     // theme, language and data are in place, so the first frame is final.
     await tick();
     void api.mainWindowReady();
@@ -72,40 +74,26 @@
     void api.openEditor(r, true).catch(reportError);
   }
 
-  async function doExport() {
-    const path = await saveDialog({
-      defaultPath: "reminders.json",
-      filters: [{ name: "JSON", extensions: ["json"] }],
-    });
+  async function reportTransfer(
+    transfer: () => Promise<number | null>,
+    successKey: string,
+    errorKey: string,
+  ) {
+    if (transferPending || transferDialog.open) return;
 
-    if (!path) return;
-
+    transferPending = true;
     try {
-      const n = await api.exportReminders(path);
-      alert(t("msg.exported", { n }));
-    } catch (e) {
-      alert(t("msg.export_failed", { err: String(e) }));
+      const n = await transfer();
+      if (n === null) return;
+      transferMessage = t(successKey, { n });
+    } catch (error) {
+      transferMessage = t(errorKey, { err: String(error) });
+    } finally {
+      transferPending = false;
     }
-  }
 
-  async function doImport() {
-    const path = await openDialog({
-      multiple: false,
-      filters: [
-        { name: t("msg.import_filter_json"), extensions: ["json"] },
-        { name: t("msg.import_filter_wise"), extensions: ["dat"] },
-        { name: t("msg.import_filter_wrm"), extensions: ["wrm"] },
-      ],
-    });
-
-    if (typeof path !== "string") return;
-
-    try {
-      const n = await api.importReminders(path);
-      alert(t("msg.imported", { n }));
-    } catch (e) {
-      alert(t("msg.import_failed", { err: String(e) }));
-    }
+    await tick();
+    if (!transferDialog.open) transferDialog.showModal();
   }
 
   const searched = $derived.by(() => {
@@ -155,25 +143,19 @@
   <WindowControls />
 {/snippet}
 
-<!--
-  The window is frameless (tauri.conf.json): Windows keeps the invisible
-  resize border, the drop shadow and the rounded corners, and the app draws
-  the frame itself. Clicks on the frame, on the title strip or on the toolbar's
-  empty space drag the window (`deep`); the list blocks dragging so its rows
-  stay clickable.
--->
-<div class="frame" data-tauri-drag-region="deep">
+<!-- The app paints the frame and uses its empty space to move the window. -->
+<div class="frame" data-window-drag>
   <div class="card">
     <TitleBar name={appName} bind:view {viewId} windowControls={captionControls} />
     <Toolbar
       bind:query
       onNew={openNew}
       onSettings={openSettings}
-      onImport={doImport}
-      onExport={doExport}
+      onImport={() => reportTransfer(api.importReminders, "msg.imported", "msg.import_failed")}
+      onExport={() => reportTransfer(api.exportReminders, "msg.exported", "msg.export_failed")}
     />
     <div class="sr-only" role="status">{status}</div>
-    <main bind:this={content} class="content" class:matrix={view === "matrix"} data-tauri-drag-region="false">
+    <main bind:this={content} class="content" class:matrix={view === "matrix"} data-window-no-drag>
       {#each views as tab (tab)}
         <div
           id={`${viewId}-panel-${tab}`}
@@ -204,7 +186,90 @@
   </div>
 </div>
 
+<dialog
+  class="transfer-notice"
+  bind:this={transferDialog}
+  aria-labelledby={`${viewId}-notice-title`}
+  aria-describedby={`${viewId}-notice-message`}
+>
+  <header class="notice-header">
+    <img src={appIcon} width="16" height="16" alt="" />
+    <h2 id={`${viewId}-notice-title`}>{appName}</h2>
+    <button class="icon close notice-close" type="button" aria-label={t("window.close")}
+      title={t("window.close")} onclick={() => transferDialog.close()}>
+      <X size={16} aria-hidden="true" />
+    </button>
+  </header>
+  <p class="notice-message" id={`${viewId}-notice-message`}>{transferMessage}</p>
+  <form class="notice-actions" method="dialog">
+    <button type="submit" class="primary">{t("window.close")}</button>
+  </form>
+</dialog>
+
 <style>
+  .transfer-notice {
+    width: min(420px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    padding: 0;
+    overflow: auto;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .transfer-notice::backdrop {
+    background: var(--shadow-color);
+  }
+
+  .notice-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding-inline: 8px 2px;
+    background: var(--bg);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .notice-header img {
+    flex: none;
+  }
+
+  .notice-header h2 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .notice-close {
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    cursor: default;
+  }
+
+  .notice-message {
+    margin: 16px 16px 20px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+
+  .notice-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 16px 16px;
+  }
+
   /* The gutter shows the window's own background, the card is the app. With
      the system material behind the window the gutter is transparent, so the
      window's edge is the material itself. */
@@ -239,3 +304,4 @@
     padding-bottom: 12px;
   }
 </style>
+

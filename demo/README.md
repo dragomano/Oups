@@ -67,7 +67,7 @@ written as offsets. The package script then runs `biome check --write demo`, so
 the files stay formatted.
 
 The checks treat the files as what they are — templates: the TypeScript test
-pins the relative form, and the Rust tests import a copy to verify that every
+pins the relative form, and the Go tests import a copy to verify that every
 next occurrence lands in the future and all four quadrants stay populated.
 
 ## Two things the import deliberately does not reproduce

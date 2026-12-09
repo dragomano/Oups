@@ -355,3 +355,12 @@ button:disabled {
     border: 1px solid Highlight;
   }
 }
+
+[data-window-drag] {
+  --wails-draggable: drag;
+}
+
+[data-window-no-drag],
+[data-window-drag] :is(button, input, textarea, select, a, [contenteditable]) {
+  --wails-draggable: no-drag;
+}

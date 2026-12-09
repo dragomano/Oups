@@ -2,33 +2,13 @@ import process from "node:process";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vite";
 
-const host = process.env.TAURI_DEV_HOST;
-
-// https://vite.dev/config/
-export default defineConfig(async () => ({
+export default defineConfig({
   plugins: [svelte()],
-
   clearScreen: false,
   server: {
-    port: 1420,
+    port: Number(process.env.WAILS_VITE_PORT) || 9245,
     strictPort: true,
-    host: host || "127.0.0.1",
-    hmr: host
-      ? {
-          protocol: "ws",
-          host,
-          port: 1421,
-        }
-      : undefined,
-    watch: {
-      ignored: ["**/src-tauri/**"],
-    },
+    host: "127.0.0.1",
   },
-  build: {
-    // Frontend output lives in build/ — dist/ is reserved for the portable
-    // staging folder (dist/Oups), so the two never wipe each other.
-    outDir: "build",
-    // index.html is the single entry; per-role chunks come from the dynamic
-    // imports in src/main.ts.
-  },
-}));
+  build: { outDir: "desktop/web/dist" },
+});

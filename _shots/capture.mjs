@@ -396,7 +396,7 @@ try {
             const close = doc.querySelector(".editor-close")?.getBoundingClientRect();
             return Boolean(form && footer && header && close && header.top >= 0
               && close.left >= 0 && close.right <= doc.defaultView.innerWidth + 1
-              && doc.querySelectorAll("h2").length === 1 && !doc.querySelector(".caption")
+              && doc.querySelectorAll(".editor-head h1").length === 1 && !doc.querySelector(".caption")
               && form.scrollWidth <= form.clientWidth + 1
               && footer.top >= 0 && footer.bottom <= doc.defaultView.innerHeight + 1);
           })()`,
