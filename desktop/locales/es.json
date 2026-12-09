@@ -27,7 +27,7 @@
     "new": "Nuevo recordatorio",
     "search": "Buscar recordatorios…",
     "active": "Activos",
-    "done": "Completados",
+    "inactive": "Inactivos",
     "matrix": "Matriz",
     "settings": "Ajustes",
     "import": "Importar",
@@ -40,6 +40,9 @@
     "close": "Cerrar"
   },
   "list": {
+    "empty_inactive": "No hay recordatorios inactivos",
+    "disabled_group": "Desactivados",
+    "completed_group": "Completados",
     "empty_title": "Aún no hay recordatorios",
     "empty_hint": "Pulsa «Nuevo recordatorio» para crear el primero",
     "no_match": "No se encontró nada",

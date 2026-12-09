@@ -305,23 +305,23 @@ export function activeReminders(lang: string): Reminder[] {
 }
 
 /**
- * Finished rows for the "Completed" tab. `completed` and `enabled` are the two
+ * Rows for the "Inactive" tab. `completed` and `enabled` are the two
  * fields the JSON reader deliberately resets, so they are set here instead;
  * titles and priorities come from the demo generator's `done` list.
  */
-export function completedReminders(lang: string): Reminder[] {
+export function inactiveReminders(lang: string): Reminder[] {
   const copy: Record<string, { title: string; priority: Priority; completed: boolean; enabled: boolean }[]> =
     {
       ru: [
         { title: "Сдать отчёт в бухгалтерию", priority: "normal", completed: true, enabled: true },
         { title: "Купить подарок на день рождения", priority: "high", completed: true, enabled: true },
-        { title: "Обновить драйверы видеокарты", priority: "low", completed: true, enabled: true },
+        { title: "Обновить драйверы видеокарты", priority: "low", completed: true, enabled: false },
         { title: "Старая задача по бэкапу", priority: "normal", completed: false, enabled: false },
       ],
       en: [
         { title: "Submit the report to accounting", priority: "normal", completed: true, enabled: true },
         { title: "Buy a birthday present", priority: "high", completed: true, enabled: true },
-        { title: "Update the graphics drivers", priority: "low", completed: true, enabled: true },
+        { title: "Update the graphics drivers", priority: "low", completed: true, enabled: false },
         { title: "Old backup job", priority: "normal", completed: false, enabled: false },
       ],
     };

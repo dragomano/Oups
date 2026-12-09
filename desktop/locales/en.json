@@ -27,7 +27,7 @@
     "new": "New reminder",
     "search": "Search reminders…",
     "active": "Active",
-    "done": "Completed",
+    "inactive": "Inactive",
     "matrix": "Matrix",
     "settings": "Settings",
     "import": "Import",
@@ -40,6 +40,9 @@
     "close": "Close"
   },
   "list": {
+    "empty_inactive": "No inactive reminders",
+    "disabled_group": "Disabled",
+    "completed_group": "Completed",
     "empty_title": "No reminders yet",
     "empty_hint": "Click “New reminder” to add your first one",
     "no_match": "Nothing found",

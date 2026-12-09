@@ -43,7 +43,7 @@ is validated or stored; `nextDue` is recomputed from the rule either way.
 Absolute dates would decay in the repository: the importer recomputes the next
 occurrence from the recurrence rule, so recurring reminders survive, but a
 one-shot whose start has passed fires on the first scheduler tick — it pops up
-and lands in "Completed". Relative offsets are what keep the demo alive on any
+and lands in the "Completed" group under "Inactive". Relative offsets are what keep the demo alive on any
 import day.
 
 ## What the dataset covers
@@ -75,7 +75,7 @@ next occurrence lands in the future and all four quadrants stay populated.
 The JSON reader in `commands.rs` resets state on purpose, so a single import
 cannot show the whole app:
 
-- **`completed` comes back as `false`.** The "Completed" tab will be empty after
+- **`completed` comes back as `false`.** The "Completed" group will be empty after
   importing. To fill it, finish a couple of reminders by hand — a click each on
   the toggle in the list, or a one-shot that fires.
 - **`enabled` comes back as `true`.** Disabled reminders cannot come from an

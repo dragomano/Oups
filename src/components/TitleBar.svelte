@@ -21,7 +21,7 @@
 
   const views = [
     { id: 'active', label: 'toolbar.active' },
-    { id: 'done', label: 'toolbar.done' },
+    { id: 'inactive', label: 'toolbar.inactive' },
     { id: 'matrix', label: 'toolbar.matrix' },
   ] as const;
   function moveTab(event: KeyboardEvent, index: number) {

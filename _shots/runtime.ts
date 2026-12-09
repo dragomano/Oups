@@ -5,7 +5,7 @@
 
 import { LANGUAGES } from "./geometry.mjs";
 
-export const SCENES = ["list", "completed", "matrix", "editor", "settings", "empty"] as const;
+export const SCENES = ["list", "inactive", "matrix", "editor", "settings", "empty"] as const;
 export type Scene = (typeof SCENES)[number];
 
 export const POPUPS = ["single", "missed"] as const;

@@ -2,7 +2,7 @@ import { call, desktopWindow } from "./desktop";
 
 export type Priority = "low" | "normal" | "high" | "critical";
 /** Main-window view tabs. */
-export type View = "active" | "done" | "matrix";
+export type View = "active" | "inactive" | "matrix";
 export type IntervalUnit = "minutes" | "hours" | "days" | "weeks" | "months" | "years";
 export type SnoozeUnit = Exclude<IntervalUnit, "years">;
 

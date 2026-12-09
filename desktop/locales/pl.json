@@ -29,7 +29,7 @@
     "new": "Nowe przypomnienie",
     "search": "Szukaj przypomnień…",
     "active": "Aktywne",
-    "done": "Zakończone",
+    "inactive": "Nieaktywne",
     "matrix": "Macierz",
     "settings": "Ustawienia",
     "import": "Import",
@@ -42,6 +42,9 @@
     "close": "Zamknij"
   },
   "list": {
+    "empty_inactive": "Brak nieaktywnych przypomnień",
+    "disabled_group": "Wyłączone",
+    "completed_group": "Zakończone",
     "empty_title": "Brak przypomnień",
     "empty_hint": "Kliknij „Nowe przypomnienie”, aby dodać pierwsze",
     "no_match": "Nic nie znaleziono",

@@ -8,36 +8,65 @@
     reminders,
     loading,
     searching = false,
-    showEmpty = true,
+    grouped = false,
     onEdit,
     onDuplicate,
   }: {
     reminders: Reminder[];
     loading: boolean;
     searching?: boolean;
-    showEmpty?: boolean;
+    grouped?: boolean;
     onEdit: (r: Reminder) => void;
     onDuplicate: (r: Reminder) => void;
   } = $props();
+
+  const disabled = $derived(grouped ? reminders.filter((r) => !r.enabled && !r.completed) : []);
+  const completed = $derived(grouped ? reminders.filter((r) => r.completed) : []);
+  const id = $props.id();
 </script>
+
+{#snippet rows(items: Reminder[])}
+  <ul class="list" role="list">
+    {#each items as r (r.id)}
+      <ReminderRow {r} {grouped} onEdit={() => onEdit(r)} onDuplicate={() => onDuplicate(r)} />
+    {/each}
+  </ul>
+{/snippet}
 
 {#if loading}
   <div class="placeholder" aria-hidden="true">…</div>
-{:else if reminders.length === 0 && (showEmpty || searching)}
+{:else if reminders.length === 0}
   <div class="placeholder">
     <div class="big"><BellOff size={40} strokeWidth={1.5} aria-hidden="true" /></div>
-    <div class="title">{t(searching ? "list.no_match" : "list.empty_title")}</div>
-    {#if !searching}<div class="hint">{t("list.empty_hint")}</div>{/if}
+    <div class="title">{t(searching ? "list.no_match" : grouped ? "list.empty_inactive" : "list.empty_title")}</div>
+    {#if !searching && !grouped}<div class="hint">{t("list.empty_hint")}</div>{/if}
   </div>
+{:else if grouped}
+  {#if disabled.length}
+    <section class="group" aria-labelledby={`${id}-disabled`}>
+      <h2 id={`${id}-disabled`}>{t("list.disabled_group")}</h2>
+      {@render rows(disabled)}
+    </section>
+  {/if}
+  {#if completed.length}
+    <section class="group" aria-labelledby={`${id}-completed`}>
+      <h2 id={`${id}-completed`}>{t("list.completed_group")}</h2>
+      {@render rows(completed)}
+    </section>
+  {/if}
 {:else}
-  <ul class="list" role="list">
-    {#each reminders as r (r.id)}
-      <ReminderRow {r} onEdit={() => onEdit(r)} onDuplicate={() => onDuplicate(r)} />
-    {/each}
-  </ul>
+  {@render rows(reminders)}
 {/if}
 
 <style>
+  .group + .group { margin-block-start: 20px; }
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: inherit;
+    font-weight: 600;
+  }
+
   .placeholder {
     display: flex;
     flex-direction: column;

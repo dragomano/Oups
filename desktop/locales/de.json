@@ -27,7 +27,7 @@
     "new": "Neue Erinnerung",
     "search": "Erinnerungen suchen…",
     "active": "Aktiv",
-    "done": "Erledigt",
+    "inactive": "Inaktiv",
     "matrix": "Matrix",
     "settings": "Einstellungen",
     "import": "Importieren",
@@ -40,6 +40,9 @@
     "close": "Schließen"
   },
   "list": {
+    "empty_inactive": "Keine inaktiven Erinnerungen",
+    "disabled_group": "Deaktiviert",
+    "completed_group": "Erledigt",
     "empty_title": "Noch keine Erinnerungen",
     "empty_hint": "Klicken Sie auf „Neue Erinnerung“, um die erste anzulegen",
     "no_match": "Nichts gefunden",

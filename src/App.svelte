@@ -15,7 +15,7 @@
   import { applyBackdrop, applyTheme } from "./lib/theme";
 
   const viewId = $props.id();
-  const views = ["active", "done", "matrix"] as const;
+  const views = ["active", "inactive", "matrix"] as const;
   let content: HTMLElement;
   let transferDialog: HTMLDialogElement;
   let transferPending = false;
@@ -108,12 +108,12 @@
   });
 
   const active = $derived(searched.filter((r) => !r.completed && r.enabled));
-  const done = $derived(searched.filter((r) => r.completed || !r.enabled));
-  const listed = $derived(view === "done" ? done : active);
+  const inactive = $derived(searched.filter((r) => r.completed || !r.enabled));
+  const listed = $derived(view === "inactive" ? inactive : active);
   const searching = $derived(query.trim().length > 0);
   const status = $derived(!store.loaded ? t("a11y.loading") :
     searching ? (listed.length ? t("a11y.results", { n: listed.length }) : t("list.no_match")) :
-    listed.length === 0 ? t("list.empty_title") : "");
+    listed.length === 0 ? t(view === "inactive" ? "list.empty_inactive" : "list.empty_title") : "");
 
   $effect.pre(() => {
     const reminders = listed;
@@ -173,7 +173,7 @@
               <ReminderList
                 reminders={listed}
                 loading={!store.loaded}
-                showEmpty={view !== "done"}
+                grouped={tab === "inactive"}
                 {searching}
                 onEdit={openEdit}
                 onDuplicate={openDuplicate}

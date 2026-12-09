@@ -69,7 +69,7 @@ async function pickHarnessPort() {
     get their own, smaller canvas since the menu is not an app window. */
 const SHOTS = [
   { name: "01-list", scene: "list", popup: null },
-  { name: "02-completed", scene: "completed", popup: null },
+  { name: "02-completed", scene: "inactive", popup: null },
   { name: "03-matrix", scene: "matrix", popup: null },
   { name: "04-editor", scene: "editor", popup: null },
   { name: "05-settings", scene: "settings", popup: null },
@@ -455,6 +455,50 @@ try {
       );
       const filename = `${shot.name}.${lang}.png`;
       const written = writeScreenshot(join(outDir, filename), Buffer.from(data, "base64"));
+
+      if (shot.scene === "inactive" || shot.scene === "editor" || shot.page === "editor") {
+        const { result } = await cdp.call(
+          "Runtime.evaluate",
+          {
+            expression: `(async () => {
+              const frame = document.querySelector(${JSON.stringify(shot.scene === "inactive" ? "#app-frame" : "#popup-frame")});
+              const doc = frame?.contentDocument ?? document;
+              const paint = () => new Promise((resolve) => requestAnimationFrame(resolve));
+              if (${shot.scene === "inactive"}) {
+                const disabled = doc.querySelector('section[aria-labelledby$="-disabled"]');
+                const completed = doc.querySelector('section[aria-labelledby$="-completed"]');
+                const row = disabled?.querySelector(".row");
+                const enable = row?.querySelector(".enable");
+                if (!enable || disabled.querySelectorAll(".row").length !== 1 || doc.querySelector('.row [role="switch"]') ||
+                  completed?.querySelectorAll(".row").length !== 3 || completed.querySelector(".enable")) return false;
+                enable.click();
+                await paint();
+                if (row.isConnected || completed.querySelectorAll(".row").length !== 3) return false;
+                doc.querySelector('.seg-btn[id$="-active"]').click();
+                await paint();
+                return !!doc.querySelector('[data-reminder-id="' + CSS.escape(row.dataset.reminderId) + '"]');
+              }
+              const disable = doc.querySelector(".footer .disable-reminder");
+              const remove = disable?.previousElementSibling;
+              if (!remove?.matches(".delete")) return false;
+              const disableRect = disable.getBoundingClientRect();
+              const deleteRect = remove.getBoundingClientRect();
+              if (disableRect.left < deleteRect.right || Math.abs(disableRect.top - deleteRect.top) > 1) return false;
+              let disabledThenClosed = false;
+              doc.defaultView.addEventListener("shots-window-closed", ({ detail }) => {
+                disabledThenClosed = detail?.command === "SetEnabled" && detail.args[1] === false;
+              }, { once: true });
+              disable.click();
+              await paint();
+              return disabledThenClosed;
+            })()`,
+            awaitPromise: true,
+            returnByValue: true,
+          },
+          sessionId,
+        );
+        if (!result.value) throw new Error(`${filename}: reminder status action failed`);
+      }
 
       // Dismissing a card fits the window to the cards that remain and keeps
       // its bottom edge, so it shrinks back into the corner.

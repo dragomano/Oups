@@ -139,6 +139,8 @@ func (s *Store) Save(r Reminder, now time.Time) (Reminder, error) {
 			return err
 		}
 		if err == nil {
+			// Status changes belong to the scheduler and the explicit status actions.
+			r.Enabled, r.Completed = stored.Enabled, stored.Completed
 			r.FiredCount, r.CreatedAt = stored.FiredCount, stored.CreatedAt
 		}
 		if err == nil && sameSchedule(r, stored) {

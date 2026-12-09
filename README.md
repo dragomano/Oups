@@ -9,9 +9,9 @@ portable folder, macOS as .app and .dmg, and Linux as .deb and AppImage.
 ## Features
 
 - Create, edit and duplicate reminders with a date, time, title, note and one
-  of four priorities. Enable, disable or delete them in the list.
-  Deletion takes effect immediately. Links in notes open in the default
-  browser or mail app.
+  of four priorities. Disable a reminder in the editor and enable it again
+  from the Disabled group under Inactive. Deletion takes effect immediately.
+  Links in notes open in the default browser or mail app.
 - Schedule a reminder once, daily, on selected weekdays or dates of the
   month, yearly, or at a custom interval from minutes to years. Repeats can
   run indefinitely, end after a set number of occurrences, or stop after
@@ -25,7 +25,7 @@ portable folder, macOS as .app and .dmg, and Linux as .deb and AppImage.
 - Catch up on reminders that became due while Oups was closed. On startup
   they appear in a single list, with actions to dismiss them individually or
   to snooze or dismiss them all.
-- Switch between Active, Completed and Matrix, and search by title or note.
+- Switch between Active, Inactive and Matrix, and search by title or note.
   In the Eisenhower matrix, priority determines the quadrant, and dragging
   a card changes its priority. Due time determines urgency and sorting within
   each quadrant.
@@ -54,7 +54,7 @@ for the full-size file. The Russian equivalents are in
 | Area | |
 | --- | --- |
 | Reminder list | [![Reminder list](screenshots/01-list.en.png)](screenshots/01-list.en.png) |
-| Completed | [![Completed](screenshots/02-completed.en.png)](screenshots/02-completed.en.png) |
+| Inactive | [![Inactive](screenshots/02-completed.en.png)](screenshots/02-completed.en.png) |
 | Eisenhower matrix | [![Eisenhower matrix](screenshots/03-matrix.en.png)](screenshots/03-matrix.en.png) |
 | Reminder editor | [![Reminder editor](screenshots/04-editor.en.png)](screenshots/04-editor.en.png) |
 | Settings | [![Settings](screenshots/05-settings.en.png)](screenshots/05-settings.en.png) |

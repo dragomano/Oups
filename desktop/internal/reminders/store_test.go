@@ -59,6 +59,37 @@ func TestLegacySQLiteAndSnoozeSurviveSave(t *testing.T) {
 	}
 }
 
+func TestSaveKeepsLatestReminderStatus(t *testing.T) {
+	s := openTestStore(t)
+	now := at(t, "2026-12-08T10:00:00")
+	draft, err := s.Save(Reminder{
+		Title: "Pay invoice", StartAt: now.Format(Stamp), Enabled: true,
+		Recurrence: Recurrence{Type: "once"}, EndMode: EndMode{Type: "never"},
+	}, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.SetStatus(draft.ID, new(false), nil, now); err != nil {
+		t.Fatal(err)
+	}
+	draft.Note = "Updated while the editor was open"
+	disabled, err := s.Save(draft, now)
+	if err != nil || disabled.Enabled || disabled.NextDue != nil || disabled.Note != draft.Note {
+		t.Fatalf("save after disabling = %+v, %v", disabled, err)
+	}
+	if _, err := s.SetStatus(draft.ID, new(true), nil, now); err != nil {
+		t.Fatal(err)
+	}
+	due, err := s.Fire(now)
+	if err != nil || len(due) != 1 {
+		t.Fatalf("fire after enabling = %+v, %v", due, err)
+	}
+	completed, err := s.Save(disabled, now)
+	if err != nil || !completed.Enabled || !completed.Completed || completed.NextDue != nil || completed.FiredCount != 1 {
+		t.Fatalf("save after completion = %+v, %v", completed, err)
+	}
+}
+
 func TestImportsAndExportRoundTrip(t *testing.T) {
 	for _, path := range []string{
 		"testdata/wise-sample.dat", "testdata/wise-sample.wrm",

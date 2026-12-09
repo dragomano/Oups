@@ -11,7 +11,8 @@ import es from "../../desktop/locales/es.json";
 import pl from "../../desktop/locales/pl.json";
 import ru from "../../desktop/locales/ru.json";
 import uk from "../../desktop/locales/uk.json";
-import { activeReminders, completedReminders, popupReminders } from "../dataset";
+import type { Reminder } from "../../src/lib/api";
+import { activeReminders, inactiveReminders, popupReminders } from "../dataset";
 import { runtime } from "../runtime";
 
 const LOCALES: Record<string, Record<string, unknown>> = { ar, de, en, es, pl, ru, uk };
@@ -20,12 +21,14 @@ const LOCALES: Record<string, Record<string, unknown>> = { ar, de, en, es, pl, r
 const APP_NAME = appInfo.name;
 
 export const invoked: { command: string; args: unknown[] }[] = [];
+const reminderListeners = new Set<() => void>();
+let reminders: Reminder[] | undefined;
 
 /** What `list_reminders` returns for the scene being captured. */
 function rows() {
-  if (runtime.scene === "empty") return [];
-
-  return [...activeReminders(runtime.lang), ...completedReminders(runtime.lang)];
+  reminders ??=
+    runtime.scene === "empty" ? [] : [...activeReminders(runtime.lang), ...inactiveReminders(runtime.lang)];
+  return reminders;
 }
 
 export async function call<T>(cmd: string, ...args: unknown[]): Promise<T> {
@@ -36,10 +39,16 @@ export async function call<T>(cmd: string, ...args: unknown[]): Promise<T> {
       return Boolean(args[0]) as T;
     case "GetEditorReminder":
       if (new URLSearchParams(window.location.search).get("draft") === "new") return null as T;
-      return (activeReminders(runtime.lang).find((reminder) => reminder.recurrence.type === "monthly") ??
-        null) as T;
+      return structuredClone(rows().find((reminder) => reminder.recurrence.type === "monthly") ?? null) as T;
     case "ListReminders":
-      return rows() as T;
+      return structuredClone(rows()) as T;
+    case "SetEnabled": {
+      const reminder = rows().find((row) => row.id === args[0]);
+      if (!reminder) throw new Error(`Unknown reminder ${args[0]}`);
+      reminder.enabled = Boolean(args[1]);
+      for (const listener of reminderListeners) listener();
+      return structuredClone(reminder) as T;
+    }
 
     case "GetSettings":
       // Light theme with the default accent — what every screenshot shows.
@@ -97,17 +106,19 @@ export async function call<T>(cmd: string, ...args: unknown[]): Promise<T> {
       return APP_NAME as T;
 
     default:
-      // Nothing the screenshots take mutates the dataset, so every write is a no-op.
       return undefined as T;
   }
 }
 
-export function listen(): () => void {
-  return () => {};
+export function listen(event: string, callback: () => void): () => void {
+  if (event === "reminders-changed") reminderListeners.add(callback);
+  return () => reminderListeners.delete(callback);
 }
 
 export const desktopWindow = {
-  Close: async () => {},
+  Close: async () => {
+    window.dispatchEvent(new CustomEvent("shots-window-closed", { detail: invoked.at(-1) }));
+  },
   Minimise: async () => {},
   ToggleMaximise: async () => {},
   IsMaximised: async () => false,

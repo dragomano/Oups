@@ -18,7 +18,7 @@ const tabs = () => [...document.querySelectorAll<HTMLButtonElement>(".seg .seg-b
 async function show(scene: typeof runtime.scene) {
   if (scene === "list" || scene === "empty") return;
 
-  if (scene === "completed" || scene === "matrix") {
+  if (scene === "inactive" || scene === "matrix") {
     await waitFor(".seg-btn", "the toolbar");
     tabs()[scene === "matrix" ? 2 : 1]?.click();
     await waitFor(scene === "matrix" ? ".quad" : ".row", `the ${scene} view`);

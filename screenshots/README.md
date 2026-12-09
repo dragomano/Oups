@@ -18,7 +18,7 @@ app itself.
 | File | Area |
 | --- | --- |
 | `01-list.ru.png` / `.en` | Reminder list, **Active** tab |
-| `02-completed.ru.png` / `.en` | Reminder list, **Completed** tab (finished and disabled) |
+| `02-completed.ru.png` / `.en` | **Inactive** tab with **Disabled** and **Completed** groups |
 | `03-matrix.ru.png` / `.en` | **Matrix** tab — the Eisenhower 2×2 grid |
 | `04-editor.ru.png` / `.en` | Reminder editor with the priority dropdown open |
 | `05-settings.ru.png` / `.en` | Settings: language, theme, accents, popup position |

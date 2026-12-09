@@ -5,6 +5,7 @@
   import { t } from "../lib/i18n.svelte";
   import { dueKind } from "../lib/matrix";
   import { fmtDateTime, fmtRelative, parseLocal, recurrenceText } from "../lib/time";
+  import Bell from "@lucide/svelte/icons/bell";
   import Copy from "@lucide/svelte/icons/copy";
   import Pencil from "@lucide/svelte/icons/pencil";
   import Trash2 from "@lucide/svelte/icons/trash-2";
@@ -15,16 +16,19 @@
 
   let {
     r,
+    grouped,
     onEdit,
     onDuplicate,
   }: {
     r: Reminder;
+    grouped: boolean;
     onEdit: () => void;
     onDuplicate: () => void;
   } = $props();
 
   const next = $derived(parseLocal(r.nextDue));
   const inactive = $derived(r.completed || !r.enabled);
+  let enabling = $state(false);
   /**
    * The next run is behind the clock. `dueKind` is the matrix's own rule for
    * it — reused rather than restated here, so the two cannot drift apart.
@@ -33,12 +37,16 @@
    */
   const overdue = $derived(!inactive && dueKind(r.nextDue, clock.now) === "overdue");
 
-  function toggle(event: Event & { currentTarget: HTMLInputElement }) {
-    const input = event.currentTarget;
-    api.setEnabled(r.id, input.checked).catch((error) => {
-      input.checked = r.enabled;
+  async function enable() {
+    if (enabling) return;
+    enabling = true;
+    try {
+      await api.setEnabled(r.id, true);
+    } catch (error) {
       alert(t("msg.action_failed", { err: String(error) }));
-    });
+    } finally {
+      enabling = false;
+    }
   }
 
   function del() {
@@ -60,15 +68,9 @@
   </span>
 
   <div class="title-line">
-    <h2 class="title">{r.title}</h2>
+    <svelte:element this={grouped ? "h3" : "h2"} class="title">{r.title}</svelte:element>
     {#if overdue}
       <span class="chip overdue-chip">{t("list.overdue")}</span>
-    {/if}
-    {#if !r.enabled}
-      <span class="chip off-chip">{t("list.disabled")}</span>
-    {/if}
-    {#if r.completed}
-      <span class="chip done-chip">{t("list.completed")}</span>
     {/if}
   </div>
 
@@ -85,11 +87,7 @@
   </span>
 
   <div class="when">
-    {#if r.completed}
-      <span class="muted">{t("list.completed")}</span>
-    {:else if !r.enabled}
-      <span class="muted">{t("list.disabled")}</span>
-    {:else if next}
+    {#if !inactive && next}
       <span class="muted">{t("list.next_run")}</span>
       <span class="next">{fmtDateTime(next)}</span>
       <span class="rel">{fmtRelative(next, clock.now)}</span>
@@ -97,7 +95,12 @@
   </div>
 
   <div class="actions">
-    <input class="switch" type="checkbox" role="switch" checked={r.enabled} onchange={toggle} title={r.enabled ? t("list.disable") : t("list.enable")} aria-label={`${t("a11y.reminder_enabled")}: ${r.title}`} />
+    {#if !r.completed && !r.enabled}
+      <button class="enable" type="button" aria-disabled={enabling} onclick={enable} aria-label={`${t("list.enable")}: ${r.title}`}>
+        <Bell size={16} aria-hidden="true" />
+        {t("list.enable")}
+      </button>
+    {/if}
     <button class="icon icon-edit" onclick={onEdit} title={t("list.edit")} aria-label={`${t("list.edit")}: ${r.title}`}><Pencil size={16} aria-hidden="true" /></button>
     <button class="icon icon-copy" onclick={onDuplicate} title={t("list.duplicate")} aria-label={`${t("list.duplicate")}: ${r.title}`}><Copy size={16} aria-hidden="true" /></button>
     <button class="icon danger icon-delete" onclick={del} title={t("list.delete")} aria-label={`${t("list.delete")}: ${r.title}`}><Trash2 size={16} aria-hidden="true" /></button>
@@ -144,7 +147,11 @@
   }
 
   .row.inactive {
-    opacity: 0.55;
+    --title-color: var(--muted);
+  }
+
+  .row.inactive .prio-icon {
+    opacity: 0.65;
   }
 
   .row.overdue {
@@ -182,6 +189,7 @@
     font-size: inherit;
     font-weight: 600;
     min-width: 0;
+    color: var(--title-color, var(--text));
   }
 
   .chip {
@@ -189,23 +197,6 @@
     padding: 2px 7px;
     border-radius: 20px;
     flex: none;
-  }
-
-  .high-chip {
-    background: var(--warn-soft);
-    color: color-mix(in srgb, var(--warn) 75%, var(--text));
-  }
-
-  .critical-chip {
-    background: var(--danger-soft);
-    color: var(--danger);
-  }
-
-  .low-chip,
-  .off-chip,
-  .done-chip {
-    background: var(--panel-2);
-    color: var(--muted);
   }
 
   .meta {
@@ -267,6 +258,15 @@
     justify-content: flex-end;
     align-self: end;
   }
+
+  .enable {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: 30px;
+    padding-block: 3px;
+  }
+  .enable[aria-disabled="true"] { opacity: 0.5; cursor: default; }
 
   /* Lucide icons draw their own SVG: no font-dependent ink centering to
      correct, the fixed square just centers the graphic. */
