@@ -55,17 +55,13 @@ app itself.
   The narrow settings capture stacks the sections and keeps the autosave note visible.
 - `06-empty` is kept here for completeness but is deliberately left out of both
   top-level READMEs — an empty window is the first thing every user sees anyway.
-- `09-tray` is the one shot that mounts no Svelte component: the tray menu is
-  native UI, invisible to a browser harness. The page rebuilds it in DOM from
-  the real sources — labels through the app's own `t()`, the exact PNGs
-  embedded into the binary, the name/version from `tauri.conf.json` and
-  `Cargo.toml` — and paints only the Windows 11 menu chrome and the desktop
-  backdrop around it. If the menu structure, a label or an icon changes, the
-  shot regenerates from `_shots/tray.ts`; the chrome itself is a stand-in, not
-  a pixel copy of Windows.
+- `09-tray` depicts the light Windows tray menu in a 306×260 browser capture.
+  The layout follows the native Oups menu, with 32px icons and 40px rows.
+  `_shots/tray.ts` follows the order in `desktop/windows.go` and uses the app's
+  translations, embedded PNGs, and name and version from `desktop/app.json`.
 - Each README shows only its own language: `README.md` links the `.en` files,
   `README.ru.md` links the `.ru` files.
-- Everything is captured in the light theme with the default blue accent.
+- App windows are captured in the light theme with the default blue accent.
 
 ## Regenerating
 

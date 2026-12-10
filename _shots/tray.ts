@@ -52,15 +52,13 @@ function build() {
     const icon = document.createElement("img");
     icon.src = item.icon;
     icon.alt = "";
-    icon.width = 16;
-    icon.height = 16;
+    icon.width = 32;
+    icon.height = 32;
 
     const label = document.createElement("span");
     label.textContent = item.label;
 
     row.append(icon, label);
-    // One hovered row shows the menu is alive; "new" is the busiest action.
-    if (item.label === t("tray.new")) row.classList.add("hover");
     list.append(row);
   }
 
@@ -70,6 +68,7 @@ function build() {
 async function run() {
   await loadLocale(runtime.lang);
   build();
+  await Promise.all(Array.from(document.images, (icon) => icon.decode()));
   await paint();
   ready();
 }

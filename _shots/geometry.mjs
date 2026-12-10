@@ -16,9 +16,9 @@ export const POPUP_MARGIN = 24;
 /** Share of the work-area height a fitted popup may take, popupMaxShare in windows.go. */
 export const POPUP_MAX_SHARE = 2 / 3;
 
-/** Tray-menu shot canvas: the menu (a DOM replica) over a desktop backdrop. */
-export const TRAY_W = 460;
-export const TRAY_H = 360;
+/** Compact canvas around the tray menu. */
+export const TRAY_W = 306;
+export const TRAY_H = 260;
 
 /** The gallery languages. Mirrors the table in screenshots/README.md. */
 export const LANGUAGES = ["en", "ru"];
