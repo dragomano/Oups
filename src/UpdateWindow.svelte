@@ -106,7 +106,6 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
-    border-top: 1px solid var(--border);
     padding-top: 16px;
   }
   footer button { min-height: 38px; }

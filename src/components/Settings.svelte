@@ -327,8 +327,7 @@
     gap: 7px;
     flex: none;
     margin: 0 22px;
-    padding: 16px 0 18px;
-    border-top: 1px solid var(--border);
+    padding: 8px 0 26px;
     color: var(--muted);
     font-size: 12px;
   }
@@ -358,7 +357,7 @@
     .settings-swatch :global(svg) { z-index: 1; }
     .settings-swatch[aria-checked="true"]:not(:focus-visible) { outline: none; }
     .settings-swatch[aria-checked="true"]::before { outline: 2px solid var(--text); outline-offset: 3px; }
-    .settings-footer { margin-inline: 16px; padding-block: 14px; }
+    .settings-footer { margin-inline: 16px; padding-block-end: 20px; }
   }
 </style>
 

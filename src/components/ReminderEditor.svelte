@@ -400,7 +400,6 @@
     margin: 0 24px;
     margin-inline-end: calc(24px + var(--editor-gutter, 0px));
     padding: 18px 0 22px;
-    border-top: 1px solid var(--border);
     background: var(--panel);
   }
 
@@ -416,7 +415,15 @@
     .editor-main,
     .editor-schedule { gap: 14px; }
     textarea { height: 64px; }
-    .footer { margin: 0 16px; margin-inline-end: calc(16px + var(--editor-gutter, 0px)); padding: 12px 0 max(14px, env(safe-area-inset-bottom)); }
+    .footer {
+      flex-flow: column;
+      align-items: stretch;
+      margin: 0 16px;
+      margin-inline-end: calc(16px + var(--editor-gutter, 0px));
+      padding: 12px 0 max(14px, env(safe-area-inset-bottom));
+    }
+    .footer-save { margin-inline-start: 0; }
+    .footer-actions > button { flex: 1; min-width: 0; }
   }
 
   @media (max-width: 360px) {
