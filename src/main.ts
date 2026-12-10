@@ -20,6 +20,7 @@ const loaders = {
   popup: () => import("./Popup.svelte"),
   editor: () => import("./EditorWindow.svelte"),
   settings: () => import("./SettingsWindow.svelte"),
+  update: () => import("./UpdateWindow.svelte"),
 } as const;
 
 void loaders[role]().then(({ default: Component }) => {

@@ -35,6 +35,8 @@ export async function call<T>(cmd: string, ...args: unknown[]): Promise<T> {
   // Match the IPC boundary: keep a serializable snapshot, not reactive proxies.
   invoked.push({ command: cmd, args: JSON.parse(JSON.stringify(args)) });
   switch (cmd) {
+    case "GetUpdateStatus":
+      return { state: "check_failed" } as T;
     case "SetAutostart":
       return Boolean(args[0]) as T;
     case "GetEditorReminder":
@@ -56,6 +58,7 @@ export async function call<T>(cmd: string, ...args: unknown[]): Promise<T> {
         language: runtime.lang,
         closeToTray: true,
         autostartEnabled: false,
+        autoUpdate: false,
         theme: "light",
         accent: "blue",
         popupCorner: "bottom-right",

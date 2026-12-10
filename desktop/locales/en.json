@@ -189,6 +189,7 @@
     "drop": "Not urgent, not important"
   },
   "settings": {
+    "auto_update": "Enable automatic updates",
     "title": "Settings",
     "group_appearance": "Appearance",
     "language": "Language",
@@ -245,6 +246,22 @@
       "weeks": "week|weeks",
       "months": "month|months"
     }
+  },
+  "updates": {
+    "title": "Software Update",
+    "checking": "Checking for updates…",
+    "current": "You’re running the latest version of Oups.",
+    "available": "Oups {version} is available. Open the release page to download it.",
+    "check_failed": "Couldn’t check for updates. Please try again later.",
+    "downloading": "Downloading Oups {version}…",
+    "ready": "Oups {version} is ready to install. Restart to apply the update.",
+    "restarting": "Restarting Oups…",
+    "download_failed": "Couldn’t download or prepare the update. Try again later.",
+    "restart_failed": "Couldn’t restart Oups. Try again.",
+    "apply_failed": "Couldn’t install the update. Try again later.",
+    "restart": "Restart and Update",
+    "retry": "Try Again",
+    "open_release": "Open Release Page"
   },
   "tray": {
     "open": "Open",

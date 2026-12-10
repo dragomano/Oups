@@ -30,6 +30,7 @@
   let language = $state(initial.language);
   let closeToTray = $state(initial.closeToTray);
   let autostart = $state(initial.autostartEnabled);
+  let autoUpdate = $state(initial.autoUpdate);
   let theme = $state(initial.theme);
   let accent = $state(initial.accent);
   let popupCorner = $state(initial.popupCorner);
@@ -61,7 +62,7 @@
   // Save on change; closing the dialog needs no save step.
   async function persist() {
     try {
-      await api.setSettings({ language, closeToTray, theme, accent, popupCorner });
+      await api.setSettings({ language, closeToTray, autoUpdate, theme, accent, popupCorner });
       if (language !== appliedLanguage) {
         appliedLanguage = language;
         await loadLocale(language);
@@ -157,6 +158,11 @@
             <label class="settings-check">
               <span>{t("settings.autostart")}</span>
               <input class="switch" type="checkbox" role="switch" checked={autostart} onchange={toggleAutostart} />
+            </label>
+            <label class="settings-check">
+              <span>{t("settings.auto_update")}</span>
+              <input class="switch" type="checkbox" role="switch" checked={autoUpdate}
+                onchange={(event) => { autoUpdate = event.currentTarget.checked; void persist(); }} />
             </label>
           </div>
         </section>
@@ -292,11 +298,27 @@
     outline-offset: 3px;
   }
 
-  .settings-behavior { grid-column: 1 / -1; gap: 12px; }
-  .settings-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+  .settings-behavior { grid-column: 1 / -1; gap: 12px; container: settings-behavior / inline-size; }
+  .settings-checks {
+    --column-gap: 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px var(--column-gap);
+  }
   .settings-check { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 38px; font-size: 14px; cursor: pointer; }
   .settings-check > span { min-width: 0; }
   .settings-check .switch { margin: 0; }
+  .settings-check:last-child { justify-self: center; max-inline-size: 100%; }
+
+  @container settings-behavior (min-width: 420px) {
+    .settings-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; }
+    .settings-check:last-child { grid-column: 1 / -1; inline-size: calc((100% - var(--column-gap)) / 2); }
+  }
+
+  @container settings-behavior (min-width: 660px) {
+    .settings-checks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .settings-check:last-child { grid-column: auto; inline-size: auto; justify-self: stretch; }
+  }
 
   .settings-footer {
     display: flex;
@@ -327,7 +349,6 @@
     .settings-head .icon { inline-size: 44px; block-size: 44px; }
     .settings-grid { grid-template-columns: minmax(0, 1fr); padding: 14px 16px 16px; }
     .settings-behavior { grid-column: auto; }
-    .settings-checks { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .settings-check { min-height: 44px; }
     .settings-themes button { min-height: 44px; }
     .settings-field > :global(.select) > :global(.select-trigger) { font-size: 16px; min-height: 44px; }

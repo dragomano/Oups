@@ -30,11 +30,12 @@ function run(command, args, options = {}) {
 
 function portable() {
   const staging = path.join(output, app.name);
+  const exe = `${app.name}.exe`;
   mkdirSync(staging, { recursive: true });
-  copy(`bin/${app.name}.exe`, path.join(staging, `${app.name}.exe`));
+  copy(`bin/${exe}`, path.join(staging, exe));
   copy(localeDir, path.join(staging, "locales"));
   copy("LICENSE", path.join(staging, "LICENSE.txt"));
-  const files = [`${app.name}.exe`, "locales", "LICENSE.txt"];
+  const files = [exe, "locales", "LICENSE.txt"];
   if (existsSync("oups.wav")) {
     copy("oups.wav", path.join(staging, "oups.wav"));
     files.push("oups.wav");
@@ -72,6 +73,9 @@ function packageMac() {
   const image = path.join(output, `${suffix}_macos.dmg`);
   if (process.platform === "darwin") {
     run("codesign", ["--force", "--sign", "-", bundle]);
+    const archive = path.join(output, `${app.name}-update-darwin-${arch}.zip`);
+    rmSync(archive, { force: true });
+    run("ditto", ["-c", "-k", "--norsrc", "--keepParent", bundle, archive]);
     run("hdiutil", ["create", "-ov", "-format", "UDZO", "-volname", app.name, "-srcfolder", bundle, image]);
   } else {
     run("rcodesign", ["sign", bundle]);

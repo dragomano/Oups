@@ -79,6 +79,7 @@ const SHOTS = [
   { name: "09-tray", page: "tray" },
   { name: "10-editor-mobile", page: "editor", width: 390, height: 844 },
   { name: "11-settings-mobile", page: "settings", scene: "settings", width: 390, height: 844 },
+  { name: "12-update", page: "update", width: 440, height: 264 },
 ];
 
 const filters = process.argv.slice(2);
@@ -291,14 +292,12 @@ try {
       const width = shot.width ?? (shot.page === "tray" ? TRAY_W : APP_W);
       const height = shot.height ?? (shot.page === "tray" ? TRAY_H : APP_H);
       const url =
-        shot.page === "editor" || shot.page === "settings"
+        shot.page && shot.page !== "main"
           ? `${ORIGIN}/_shots/${shot.page}.html?lang=${lang}`
           : shot.page === "main"
             ? `${ORIGIN}/_shots/index.html?scene=${shot.scene}&lang=${lang}`
-            : shot.page === "tray"
-              ? `${ORIGIN}/_shots/tray.html?lang=${lang}`
-              : `${ORIGIN}/_shots/shell.html?scene=${shot.scene}&lang=${lang}` +
-                (shot.popup ? `&popup=${shot.popup}` : "");
+            : `${ORIGIN}/_shots/shell.html?scene=${shot.scene}&lang=${lang}` +
+              (shot.popup ? `&popup=${shot.popup}` : "");
 
       await cdp.call(
         "Emulation.setDeviceMetricsOverride",
@@ -418,6 +417,24 @@ try {
             const body = doc.querySelector(".settings-body");
             const mobile = doc.defaultView.innerWidth <= 560;
             const switches = [...doc.querySelectorAll(".settings-check input")];
+            const behavior = doc.querySelector(".settings-behavior");
+            const switchRows = () => switches.map(input => input.closest("label").getBoundingClientRect());
+            function switchesFit() {
+              if (!behavior || switches.length !== 3 || !switches.every(input => input.closest("label")?.control === input)) return false;
+              const [first, second, third] = switchRows();
+              const center = box => box.left + box.width / 2;
+              const centered = box => Math.abs(center(box) - center(behavior.getBoundingClientRect())) <= 1;
+              if (mobile) return first.top < second.top && second.top < third.top && centered(third);
+              if (first.top !== second.top || second.top !== third.top) return false;
+              const originalWidth = behavior.style.inlineSize;
+              try {
+                behavior.style.inlineSize = "540px";
+                const [left, right, last] = switchRows();
+                return left.top === right.top && last.top > right.top && Math.abs(left.width - last.width) <= 1 && centered(last);
+              } finally {
+                behavior.style.inlineSize = originalWidth;
+              }
+            }
             const caption = doc.querySelector(".settings-position");
             const themes = [...doc.querySelectorAll(".settings-themes button")];
             const themeLabelsFit = themes.every(button => {
@@ -436,7 +453,7 @@ try {
               && body.scrollWidth <= body.clientWidth + 1
               && themes.length === 3 && themeLabelsFit
               && (!mobile || themes.every(button => !button.querySelector("span").getClientRects().length))
-              && switches.length === 2 && switches.every(input => input.closest("label")?.control === input)
+              && switchesFit()
               && (mobile ? doc.defaultView.getComputedStyle(caption).justifyContent === "center"
                 : body.scrollHeight <= body.clientHeight + 1));
           })()`,

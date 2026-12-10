@@ -12,6 +12,7 @@ import (
 	"github.com/dragomano/oups-go/internal/reminders"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/wailsapp/wails/v3/pkg/updater"
 )
 
 //go:embed all:web locales/en.json assets/icon.png assets/32x32.png assets/menu/*.png app.json
@@ -28,6 +29,8 @@ var appInfo struct {
 }
 
 func run() error {
+	updater.HandleHelperMode()
+	restartFailed := portableUpdateStartup()
 	info, err := assets.ReadFile("app.json")
 	if err != nil {
 		return err
@@ -74,6 +77,11 @@ func run() error {
 			},
 		},
 	})
+	if os.Getenv("FRONTEND_DEVSERVER_URL") == "" {
+		if err := s.initUpdates(); err != nil {
+			s.app.Logger.Error("initialise updates", "error", err)
+		}
+	}
 	if !autostart {
 		s.app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
 			s.showMain()
@@ -85,6 +93,9 @@ func run() error {
 	s.tray.OnClick(s.showMain)
 	s.tray.SetMenu(s.trayMenu())
 	s.app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
+		if s.updates != nil {
+			go s.runUpdateChecks(restartFailed)
+		}
 		s.runScheduler()
 	})
 	return s.app.Run()

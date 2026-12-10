@@ -37,6 +37,7 @@ export interface SettingsView {
   language: string;
   closeToTray: boolean;
   autostartEnabled: boolean;
+  autoUpdate: boolean;
   theme: string;
   accent: string;
   popupCorner: string;
@@ -49,6 +50,22 @@ export type WindowControl = "minimize" | "toggle-maximize" | "close";
 export interface LocaleInfo {
   code: string;
   name: string;
+}
+
+export interface UpdateStatus {
+  state:
+    | "checking"
+    | "current"
+    | "available"
+    | "downloading"
+    | "ready"
+    | "restarting"
+    | "check_failed"
+    | "download_failed"
+    | "restart_failed"
+    | "apply_failed";
+  version?: string;
+  releaseURL?: string;
 }
 
 export const api = {
@@ -89,6 +106,8 @@ export const api = {
   getSettings: () => call<SettingsView>("GetSettings"),
   setSettings: (settings: Omit<SettingsView, "autostartEnabled">) => call<void>("SetSettings", settings),
   setAutostart: (enabled: boolean) => call<boolean>("SetAutostart", enabled),
+  getUpdateStatus: () => call<UpdateStatus>("GetUpdateStatus"),
+  updateAction: (action: "retry" | "restart") => call<void>("UpdateAction", action),
   getLocale: (lang: string) => call<Record<string, unknown>>("GetLocale", lang),
   listLocales: () => call<LocaleInfo[]>("ListLocales"),
   exportReminders: () => call<number | null>("ExportReminders"),

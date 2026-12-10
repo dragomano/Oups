@@ -8,6 +8,7 @@ import (
 type Settings struct {
 	Language    string `json:"language"`
 	CloseToTray bool   `json:"closeToTray"`
+	AutoUpdate  bool   `json:"autoUpdate"`
 	Theme       string `json:"theme"`
 	Accent      string `json:"accent"`
 	PopupCorner string `json:"popupCorner"`
@@ -43,8 +44,12 @@ func (s *Service) loadSettings() error {
 		return err
 	}
 	s.settings = s.validateSettings(Settings{
-		Language: values["language"], CloseToTray: values["close_to_tray"] != "0",
-		Theme: values["theme"], Accent: values["accent"], PopupCorner: values["popup_corner"],
+		Language:    values["language"],
+		CloseToTray: values["close_to_tray"] != "0",
+		AutoUpdate:  values["auto_update"] == "1",
+		Theme:       values["theme"],
+		Accent:      values["accent"],
+		PopupCorner: values["popup_corner"],
 	})
 	if values["language"] == "" {
 		return s.store.SaveSettings(map[string]string{"language": s.settings.Language})
@@ -66,15 +71,24 @@ func (s *Service) GetSettings() SettingsView {
 func (s *Service) SetSettings(settings Settings) error {
 	s.mu.Lock()
 	settings = s.validateSettings(settings)
+	flag := map[bool]string{true: "1", false: "0"}
 	if err := s.store.SaveSettings(map[string]string{
-		"language": settings.Language, "close_to_tray": map[bool]string{true: "1", false: "0"}[settings.CloseToTray],
-		"theme": settings.Theme, "accent": settings.Accent, "popup_corner": settings.PopupCorner,
+		"language":      settings.Language,
+		"close_to_tray": flag[settings.CloseToTray],
+		"auto_update":   flag[settings.AutoUpdate],
+		"theme":         settings.Theme,
+		"accent":        settings.Accent,
+		"popup_corner":  settings.PopupCorner,
 	}); err != nil {
 		s.mu.Unlock()
 		return err
 	}
+	startUpdates := settings.AutoUpdate && !s.settings.AutoUpdate
 	s.settings = settings
 	s.mu.Unlock()
+	if startUpdates && s.updates != nil {
+		requestUpdateCheck(s.updates.interactive)
+	}
 	s.rebuildTray()
 	s.app.Event.Emit("settings-changed")
 	return nil

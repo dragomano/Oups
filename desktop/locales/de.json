@@ -187,6 +187,7 @@
     "drop": "Nicht dringend, nicht wichtig"
   },
   "settings": {
+    "auto_update": "Automatische Updates aktivieren",
     "title": "Einstellungen",
     "group_appearance": "Darstellung",
     "language": "Sprache",
@@ -243,6 +244,22 @@
       "weeks": "Woche|Wochen",
       "months": "Monat|Monate"
     }
+  },
+  "updates": {
+    "title": "Softwareupdate",
+    "checking": "Suche nach Updates…",
+    "current": "Sie verwenden die neueste Version von Oups.",
+    "available": "Oups {version} ist verfügbar. Öffnen Sie zum Herunterladen die Release-Seite.",
+    "check_failed": "Die Suche nach Updates ist fehlgeschlagen. Versuchen Sie es später erneut.",
+    "downloading": "Oups {version} wird heruntergeladen…",
+    "ready": "Oups {version} ist zur Installation bereit. Starten Sie die App neu, um das Update zu installieren.",
+    "restarting": "Oups wird neu gestartet…",
+    "download_failed": "Das Update konnte nicht heruntergeladen oder vorbereitet werden. Versuchen Sie es später erneut.",
+    "restart_failed": "Oups konnte nicht neu gestartet werden. Versuchen Sie es erneut.",
+    "apply_failed": "Das Update konnte nicht installiert werden. Versuchen Sie es später erneut.",
+    "restart": "Neu starten und aktualisieren",
+    "retry": "Erneut versuchen",
+    "open_release": "Release-Seite öffnen"
   },
   "tray": {
     "open": "Öffnen",

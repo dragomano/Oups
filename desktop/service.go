@@ -22,6 +22,7 @@ type Service struct {
 	store        *reminders.Store
 	paths        paths
 	tray         *application.SystemTray
+	updates      *appUpdates
 	revealTimers sync.Map // window ID to startup timer
 
 	mu       sync.Mutex

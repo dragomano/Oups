@@ -28,6 +28,7 @@ app itself.
 | `09-tray.ru.png` / `.en` | The tray icon's context menu |
 | `10-editor-mobile.ru.png` / `.en` | Standalone editor at a phone-sized width, with compact monthly selection |
 | `11-settings-mobile.ru.png` / `.en` | Modal settings at a phone-sized width, with a fixed autosave note |
+| `12-update.ru.png` / `.en` | Localized update window showing a failed check |
 
 ## Notes
 

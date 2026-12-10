@@ -63,6 +63,18 @@ for the full-size file. The Russian equivalents are in
 
 The demo data in the screenshots is made up, not taken from a real database.
 
+## Updates
+
+**Enable automatic updates** in Settings checks at startup, when enabled, and
+every 24 hours while Oups is running. It is off by default.
+
+The Windows portable app, macOS app bundle, and Linux AppImage download and
+verify the update with SHA-256, then apply it when you confirm the restart.
+Windows uses the regular portable ZIP and updates its bundled files, including
+the external locale files in the package. The reminders database and extra
+locale files stay in the portable folder.
+Debian installations open the release page for a manual package update.
+
 ## Data storage
 
 By default, the Windows portable build creates `reminders.db` (SQLite in WAL
@@ -100,6 +112,9 @@ The package task targets the platform it runs on. Building an AppImage
 requires `appimagetool`. Running it requires GTK 3 and WebKitGTK 4.1 on the
 host. The Debian package uses XZ, and the AppImage uses Zstandard. The macOS
 bundle uses an ad-hoc signature.
+
+A `v` tag matching the version in `desktop/app.json` publishes the packages,
+the macOS updater ZIP, and `SHA256SUMS` to GitHub Releases.
 
 Every Windows build, including the development build, uses the Go linker to
 strip debug information and the symbol table. The Windows distribution puts

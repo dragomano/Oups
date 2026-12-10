@@ -189,6 +189,7 @@
     "drop": "Niepilne, nieważne"
   },
   "settings": {
+    "auto_update": "Włącz automatyczne aktualizacje",
     "title": "Ustawienia",
     "group_appearance": "Wygląd",
     "language": "Język",
@@ -245,6 +246,22 @@
       "weeks": "tydzień|tygodnie|tygodni",
       "months": "miesiąc|miesiące|miesięcy"
     }
+  },
+  "updates": {
+    "title": "Aktualizacja aplikacji",
+    "checking": "Sprawdzanie aktualizacji…",
+    "current": "Masz najnowszą wersję Oups.",
+    "available": "Oups {version} jest dostępny. Otwórz stronę wydania, aby go pobrać.",
+    "check_failed": "Nie udało się sprawdzić aktualizacji. Spróbuj ponownie później.",
+    "downloading": "Pobieranie Oups {version}…",
+    "ready": "Oups {version} jest gotowy do instalacji. Uruchom aplikację ponownie, aby ją zaktualizować.",
+    "restarting": "Ponowne uruchamianie Oups…",
+    "download_failed": "Nie udało się pobrać lub przygotować aktualizacji. Spróbuj ponownie później.",
+    "restart_failed": "Nie udało się ponownie uruchomić Oups. Spróbuj ponownie.",
+    "apply_failed": "Nie udało się zainstalować aktualizacji. Spróbuj ponownie później.",
+    "restart": "Uruchom ponownie i zaktualizuj",
+    "retry": "Spróbuj ponownie",
+    "open_release": "Otwórz stronę wydania"
   },
   "tray": {
     "open": "Otwórz",

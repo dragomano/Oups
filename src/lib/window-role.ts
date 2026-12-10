@@ -4,12 +4,13 @@
  * Go backend: the main window (`main`), the modal editor and settings, and the
  * popups (`reminder-<id>` per reminder, `missed` for the startup catch-up).
  */
-export type WindowRole = "main" | "popup" | "editor" | "settings";
+export type WindowRole = "main" | "popup" | "editor" | "settings" | "update";
 
 const LABEL_ROLES: Record<string, Exclude<WindowRole, "popup">> = {
   main: "main",
   editor: "editor",
   settings: "settings",
+  update: "update",
 };
 
 export function roleForLabel(label: string): WindowRole {
