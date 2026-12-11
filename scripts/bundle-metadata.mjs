@@ -1,39 +1,29 @@
 // Generate package metadata without a second source for the app name or version.
-import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
 const root = process.cwd();
 const read = (file) => readFileSync(path.join(root, file), "utf8");
-const config = JSON.parse(read("src-tauri/tauri.conf.json"));
-const cargo = read("src-tauri/Cargo.toml").match(/^\[package\]\s*\n([\s\S]*?)(?=^\[|$(?![\s\S]))/m)?.[1];
-if (!cargo) throw new Error("Missing [package] in Cargo.toml");
-const field = (key) => {
-  const value = cargo.match(new RegExp(`^${key}\\s*=\\s*(.+)$`, "m"))?.[1];
-  if (!value) throw new Error(`Missing package.${key} in Cargo.toml`);
-  return JSON.parse(value);
-};
-const name = config.productName;
-const id = config.identifier;
-const version = field("version");
-const authors = field("authors").join(", ");
-const license = field("license");
-const binary = config.mainBinaryName ?? field("name");
-const homepage = config.bundle.homepage ?? field("homepage");
-const repository = field("repository");
+const {
+  name,
+  identifier: id,
+  version,
+  author: authors,
+  copyright,
+  license,
+  repository,
+} = JSON.parse(read("desktop/app.json"));
+const binary = name;
+const homepage = repository;
 const rawUrl = repository.replace("https://github.com/", "https://raw.githubusercontent.com/");
-const epoch =
-  process.env.SOURCE_DATE_EPOCH ??
-  execFileSync("git", ["log", "-1", "--format=%ct"], {
-    cwd: root,
-    encoding: "utf8",
-  }).trim();
-const date = new Date(Number(epoch) * 1000).toISOString().slice(0, 10);
-const locales = readdirSync(path.join(root, "locales"))
+const date = process.env.SOURCE_DATE_EPOCH
+  ? new Date(Number(process.env.SOURCE_DATE_EPOCH) * 1000).toISOString().slice(0, 10)
+  : new Date().toISOString().slice(0, 10);
+const locales = readdirSync(path.join(root, "desktop/locales"))
   .filter((file) => file.endsWith(".json"))
   .sort()
-  .map((file) => JSON.parse(read(`locales/${file}`)))
+  .map((file) => JSON.parse(read(`desktop/locales/${file}`)))
   .sort((a, b) => Number(b.meta.code === "en") - Number(a.meta.code === "en"));
 const english = locales.find((locale) => locale.meta.code === "en");
 if (!english) throw new Error("Missing English package metadata");
@@ -113,12 +103,12 @@ ${screenshotXml}
 </component>
 `;
 
-const out = path.join(root, "src-tauri/gen/bundle");
+const out = path.join(root, "bin/metadata");
 const mac = path.join(out, "macos");
 mkdirSync(mac, { recursive: true });
 writeFileSync(path.join(out, `${id}.metainfo.xml`), xml);
 cpSync(path.join(root, "LICENSE"), path.join(mac, "LICENSE.txt"));
-cpSync(path.join(root, "src-tauri/icons/128x128.png"), path.join(mac, "app-icon.png"));
+cpSync(path.join(root, "desktop/assets/128x128.png"), path.join(mac, "app-icon.png"));
 mkdirSync(path.join(mac, "screenshots"), { recursive: true });
 for (const locale of locales) {
   const code = locale.meta.code;
@@ -156,6 +146,16 @@ writeFileSync(
   `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
+    <key>CFBundleIdentifier</key>${tag("string", id)}
+  <key>CFBundleName</key>${tag("string", name)}
+  <key>CFBundleDisplayName</key>${tag("string", name)}
+  <key>CFBundleExecutable</key>${tag("string", binary)}
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleVersion</key>${tag("string", version)}
+  <key>CFBundleShortVersionString</key>${tag("string", version)}
+  <key>NSHumanReadableCopyright</key>${tag("string", copyright)}
+  <key>CFBundleIconFile</key><string>icon.icns</string>
+  <key>NSHighResolutionCapable</key><true/>
   <key>CFBundleLocalizations</key>
   <array>${locales.map((locale) => tag("string", locale.meta.code)).join("")}</array>
 </dict></plist>

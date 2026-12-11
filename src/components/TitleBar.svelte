@@ -3,7 +3,7 @@
   import type { View } from "../lib/api";
   import { nextRadioIndex } from "../lib/radio-group";
   import { localeDir, t } from "../lib/i18n.svelte";
-  import icon from "../../src-tauri/icons/32x32.png";
+  import icon from "../../desktop/assets/32x32.png";
 
   let {
     name,
@@ -21,7 +21,7 @@
 
   const views = [
     { id: 'active', label: 'toolbar.active' },
-    { id: 'done', label: 'toolbar.done' },
+    { id: 'inactive', label: 'toolbar.inactive' },
     { id: 'matrix', label: 'toolbar.matrix' },
   ] as const;
   function moveTab(event: KeyboardEvent, index: number) {
@@ -133,3 +133,4 @@
     box-shadow: 0 1px 2px var(--overlay-soft);
   }
 </style>
+

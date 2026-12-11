@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { listen } from "@tauri-apps/api/event";
   import Copy from "@lucide/svelte/icons/copy";
   import Minus from "@lucide/svelte/icons/minus";
   import Square from "@lucide/svelte/icons/square";
@@ -16,12 +15,9 @@
 
   onMount(() => {
     void api.windowMaximized().then((m) => (maximized = m));
-    const unlisten = listen("tauri://resize", () => {
-      void api.windowMaximized().then((m) => (maximized = m));
-    });
-    return () => {
-      void unlisten.then((stop) => stop());
-    };
+    const update = () => void api.windowMaximized().then((m) => (maximized = m));
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
   });
 </script>
 
@@ -84,3 +80,4 @@
     color: var(--text);
   }
 </style>
+

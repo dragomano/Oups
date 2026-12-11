@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
+  import BellOff from "@lucide/svelte/icons/bell-off";
   import Trash2 from "@lucide/svelte/icons/trash-2";
   import X from "@lucide/svelte/icons/x";
   import RecurrencePicker from "./RecurrencePicker.svelte";
@@ -67,6 +68,7 @@
   }
   let titleInput: HTMLInputElement | undefined;
   let saving = $state(false);
+  const disabled = src?.enabled === false;
   // A one-shot whose moment is already behind the clock fires on the next
   // scheduler tick, so the dialog says so instead of blocking the date.
   let pastStart = $derived(rec.type === "once" && isPastDateTime(dateStr, timeStr));
@@ -115,7 +117,7 @@
         // next_due belongs to the backend: an unchanged schedule keeps its
         // stored occurrence, which is how a snooze survives an edit.
         nextDue: null,
-        enabled: src ? src.enabled : true,
+        enabled: !disabled,
         completed: src ? src.completed : false,
         createdAt: src?.createdAt ?? "",
         updatedAt: "",
@@ -129,15 +131,29 @@
     }
   }
 
+  async function disable() {
+    if (!src || saving || disabled) return;
+    saving = true;
+    try {
+      await api.setEnabled(src.id, false);
+      onClose();
+    } catch (error) {
+      alert(t("msg.action_failed", { err: String(error) }));
+    } finally {
+      saving = false;
+    }
+  }
+
   async function del() {
-    if (!src) return;
-    if (confirm(t("msg.delete_confirm"))) {
-      try {
-        await api.deleteReminder(src.id);
-        onClose();
-      } catch (error) {
-        alert(t("msg.action_failed", { err: String(error) }));
-      }
+    if (!src || saving) return;
+    saving = true;
+    try {
+      await api.deleteReminder(src.id);
+      onClose();
+    } catch (error) {
+      alert(t("msg.action_failed", { err: String(error) }));
+    } finally {
+      saving = false;
     }
   }
 
@@ -153,8 +169,8 @@
 <div role="dialog" aria-modal="true" aria-label={dialogTitle}>
 <form class="dialog reminder-editor" bind:this={form} novalidate onsubmit={(event) => { event.preventDefault(); void save(); }}>
   {#if !nativeFrame}
-    <header class="editor-head" data-tauri-drag-region>
-      <h1 data-tauri-drag-region>{dialogTitle}</h1>
+    <header class="editor-head" data-window-drag>
+      <h1 data-window-drag>{dialogTitle}</h1>
       <button class="icon close editor-close" type="button" onclick={onClose} aria-label={t("settings.close")}>
         <X size={16} aria-hidden="true" />
       </button>
@@ -203,7 +219,7 @@
       </div>
     </div>
 
-    <div class="hint" role="status">{pastStart ? t("editor.hint_past_start") : ""}</div>
+    <div class="hint" role="status">{pastStart && !disabled && !src?.completed ? t("editor.hint_past_start") : ""}</div>
 
     <div class="field">
       <span>{t("editor.priority_label")}</span>
@@ -251,11 +267,20 @@
   </div>
     <div class="footer">
       {#if !isNew}
-        <button type="button" class="danger delete" onclick={del} aria-label={t("editor.delete")}><Trash2 size={16} aria-hidden="true" /><span>{t("editor.delete")}</span></button>
+        <div class="footer-actions">
+          <button type="button" class="danger delete" disabled={saving} onclick={del}><Trash2 size={16} aria-hidden="true" />{t("editor.delete")}</button>
+          {#if !disabled && !src?.completed}
+            <button type="button" class="disable-reminder" disabled={saving} onclick={disable}>
+              <BellOff size={16} aria-hidden="true" />
+              {t("list.disable")}
+            </button>
+          {/if}
+        </div>
       {/if}
-      <span class="spacer"></span>
-      <button type="button" onclick={onClose} aria-label={t("editor.cancel")}>{t("editor.cancel")}</button>
-      <button type="submit" class="primary" disabled={saving} aria-label={t("editor.save")}>{t("editor.save")}</button>
+      <div class="footer-actions footer-save">
+        <button type="button" onclick={onClose}>{t("editor.cancel")}</button>
+        <button type="submit" class="primary" disabled={saving}>{t("editor.save")}</button>
+      </div>
     </div>
 </form>
 </div>
@@ -369,17 +394,19 @@
   .footer {
     display: flex;
     flex-shrink: 0;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     margin: 0 24px;
     margin-inline-end: calc(24px + var(--editor-gutter, 0px));
     padding: 18px 0 22px;
-    border-top: 1px solid var(--border);
     background: var(--panel);
   }
 
-  .spacer { flex: 1; }
-  .delete { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .footer-actions { display: flex; align-items: center; gap: 8px; }
+  .footer-save { margin-inline-start: auto; }
+  .delete,
+  .disable-reminder { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 
   @media (max-width: 700px) {
     .editor-columns { grid-template-columns: minmax(0, 1fr); gap: 14px; }
@@ -388,15 +415,20 @@
     .editor-main,
     .editor-schedule { gap: 14px; }
     textarea { height: 64px; }
-    .footer { margin: 0 16px; margin-inline-end: calc(16px + var(--editor-gutter, 0px)); padding: 12px 0 max(14px, env(safe-area-inset-bottom)); }
+    .footer {
+      flex-flow: column;
+      align-items: stretch;
+      margin: 0 16px;
+      margin-inline-end: calc(16px + var(--editor-gutter, 0px));
+      padding: 12px 0 max(14px, env(safe-area-inset-bottom));
+    }
+    .footer-save { margin-inline-start: 0; }
+    .footer-actions > button { flex: 1; min-width: 0; }
   }
 
   @media (max-width: 360px) {
     .grid2 { grid-template-columns: minmax(0, 1fr); }
-    .footer > button { flex: 1; min-height: 40px; padding-inline: 8px; }
-    .footer > .delete { flex: 0 0 40px; padding: 0; }
-    .delete span,
-    .spacer { display: none; }
+    .footer-actions > button { min-height: 40px; padding-inline: 8px; }
   }
 
   @media (max-height: 560px) {
@@ -412,8 +444,9 @@
     /* Keep the original priority of this fallback against child controls. */
     :global(.reminder-editor input),
     :global(.reminder-editor button),
-    .footer > button { min-height: 44px; }
+    .footer-actions > button { min-height: 44px; }
     .delete { min-width: 44px; }
     .editor-close { inline-size: 44px; block-size: 44px; }
   }
 </style>
+

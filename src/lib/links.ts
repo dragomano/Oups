@@ -23,7 +23,7 @@ export type NotePart = { kind: "text"; text: string } | { kind: "link"; text: st
  */
 const LINK_RE = /(?:https?:\/\/|mailto:|(?<![\w@.])www\.)[^\s<>"']+/gi;
 
-/** Schemes a note link may carry — the same list Rust re-checks. */
+/** Schemes a note link may carry — the same list the Go backend checks. */
 const SCHEME_RE = /^(?:https?:\/\/|mailto:|www\.)/i;
 
 /**

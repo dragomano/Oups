@@ -30,7 +30,7 @@ if (runtime.popup) {
   popupFrame.src = `/_shots/popup.html?popup=${runtime.popup}&lang=${runtime.lang}`;
 }
 
-// scheduler.rs::fit_popup_window: a popup takes the height its page measured,
+// windows.go FitWindow: a popup takes the height its page measured,
 // never more than POPUP_MAX_SHARE of the work area (the canvas here), and
 // keeps its bottom edge.
 window.addEventListener("message", (event) => {

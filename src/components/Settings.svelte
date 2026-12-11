@@ -30,6 +30,7 @@
   let language = $state(initial.language);
   let closeToTray = $state(initial.closeToTray);
   let autostart = $state(initial.autostartEnabled);
+  let autoUpdate = $state(initial.autoUpdate);
   let theme = $state(initial.theme);
   let accent = $state(initial.accent);
   let popupCorner = $state(initial.popupCorner);
@@ -61,7 +62,7 @@
   // Save on change; closing the dialog needs no save step.
   async function persist() {
     try {
-      await api.setSettings({ language, closeToTray, theme, accent, popupCorner });
+      await api.setSettings({ language, closeToTray, autoUpdate, theme, accent, popupCorner });
       if (language !== appliedLanguage) {
         appliedLanguage = language;
         await loadLocale(language);
@@ -93,8 +94,8 @@
   <div class="settings-dialog" bind:this={dialog} role="dialog" aria-modal="true" tabindex="-1"
     aria-label={t("settings.title")} aria-describedby={id}>
     {#if !nativeFrame}
-      <header class="settings-head" data-tauri-drag-region>
-        <h2 data-tauri-drag-region>{t("settings.title")}</h2>
+      <header class="settings-head" data-window-drag>
+        <h2 data-window-drag>{t("settings.title")}</h2>
         <button class="icon close" type="button" onclick={onClose} aria-label={t("settings.close")}>
           <X size={16} aria-hidden="true" />
         </button>
@@ -157,6 +158,11 @@
             <label class="settings-check">
               <span>{t("settings.autostart")}</span>
               <input class="switch" type="checkbox" role="switch" checked={autostart} onchange={toggleAutostart} />
+            </label>
+            <label class="settings-check">
+              <span>{t("settings.auto_update")}</span>
+              <input class="switch" type="checkbox" role="switch" checked={autoUpdate}
+                onchange={(event) => { autoUpdate = event.currentTarget.checked; void persist(); }} />
             </label>
           </div>
         </section>
@@ -292,11 +298,27 @@
     outline-offset: 3px;
   }
 
-  .settings-behavior { grid-column: 1 / -1; gap: 12px; }
-  .settings-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+  .settings-behavior { grid-column: 1 / -1; gap: 12px; container: settings-behavior / inline-size; }
+  .settings-checks {
+    --column-gap: 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px var(--column-gap);
+  }
   .settings-check { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 38px; font-size: 14px; cursor: pointer; }
   .settings-check > span { min-width: 0; }
   .settings-check .switch { margin: 0; }
+  .settings-check:last-child { justify-self: center; max-inline-size: 100%; }
+
+  @container settings-behavior (min-width: 420px) {
+    .settings-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; }
+    .settings-check:last-child { grid-column: 1 / -1; inline-size: calc((100% - var(--column-gap)) / 2); }
+  }
+
+  @container settings-behavior (min-width: 660px) {
+    .settings-checks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .settings-check:last-child { grid-column: auto; inline-size: auto; justify-self: stretch; }
+  }
 
   .settings-footer {
     display: flex;
@@ -305,8 +327,7 @@
     gap: 7px;
     flex: none;
     margin: 0 22px;
-    padding: 16px 0 18px;
-    border-top: 1px solid var(--border);
+    padding: 8px 0 26px;
     color: var(--muted);
     font-size: 12px;
   }
@@ -327,7 +348,6 @@
     .settings-head .icon { inline-size: 44px; block-size: 44px; }
     .settings-grid { grid-template-columns: minmax(0, 1fr); padding: 14px 16px 16px; }
     .settings-behavior { grid-column: auto; }
-    .settings-checks { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .settings-check { min-height: 44px; }
     .settings-themes button { min-height: 44px; }
     .settings-field > :global(.select) > :global(.select-trigger) { font-size: 16px; min-height: 44px; }
@@ -337,6 +357,7 @@
     .settings-swatch :global(svg) { z-index: 1; }
     .settings-swatch[aria-checked="true"]:not(:focus-visible) { outline: none; }
     .settings-swatch[aria-checked="true"]::before { outline: 2px solid var(--text); outline-offset: 3px; }
-    .settings-footer { margin-inline: 16px; padding-block: 14px; }
+    .settings-footer { margin-inline: 16px; padding-block-end: 20px; }
   }
 </style>
+

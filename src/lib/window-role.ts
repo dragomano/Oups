@@ -1,15 +1,16 @@
 /**
  * One page (`index.html`) serves every window, so the component is picked by
- * the Tauri window label instead of the page URL. The labels come from the
- * Rust side: the main window (`main`), the modal editor and settings, and the
+ * the Wails window name carried in the page URL. The names come from the
+ * Go backend: the main window (`main`), the modal editor and settings, and the
  * popups (`reminder-<id>` per reminder, `missed` for the startup catch-up).
  */
-export type WindowRole = "main" | "popup" | "editor" | "settings";
+export type WindowRole = "main" | "popup" | "editor" | "settings" | "update";
 
 const LABEL_ROLES: Record<string, Exclude<WindowRole, "popup">> = {
   main: "main",
   editor: "editor",
   settings: "settings",
+  update: "update",
 };
 
 export function roleForLabel(label: string): WindowRole {

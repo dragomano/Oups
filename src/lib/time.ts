@@ -114,7 +114,7 @@ export function recurrenceText(rec: Recurrence): string {
     case "yearly": {
       // The day is shown as it was entered: a rule on 30 July reads "30 июля",
       // matching the next run the scheduler picks. It is clamped to the LENGTH
-      // of that month — the same rule `recurrence.rs::clamp_day` applies — so an
+      // of that month — the same rule `clampedDate in Go` applies — so an
       // impossible day (Feb 31) cannot roll into the next month. 2024 is a leap
       // year, so Feb 29 has a real date to format; non-leap years fall back to
       // the 28th only when they fire, which the next run already shows.

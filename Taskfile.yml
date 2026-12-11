@@ -1,0 +1,26 @@
+version: '3'
+
+tasks:
+  build:
+    desc: Build the native application for the current platform
+    cmds:
+      - pnpm build
+      - node scripts/build.mjs
+  build:dev:
+    internal: true
+    cmds:
+      - node scripts/build.mjs dev
+  run:
+    cmds:
+      - './bin/Oups{{exeExt}}'
+  portable:
+    desc: Build the Windows portable zip
+    cmds:
+      - task: build
+      - node scripts/dist.mjs portable
+  package:
+    desc: Build native packages for macOS or Linux
+    cmds:
+      - task: build
+      - node scripts/bundle-metadata.mjs
+      - node scripts/dist.mjs package

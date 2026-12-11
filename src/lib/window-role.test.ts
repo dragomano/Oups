@@ -6,6 +6,7 @@ describe("roleForLabel", () => {
     expect(roleForLabel("main")).toBe("main");
     expect(roleForLabel("editor")).toBe("editor");
     expect(roleForLabel("settings")).toBe("settings");
+    expect(roleForLabel("update")).toBe("update");
   });
 
   it("maps both popup kinds: per-reminder and the missed list", () => {

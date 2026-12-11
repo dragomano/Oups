@@ -69,7 +69,7 @@ async function pickHarnessPort() {
     get their own, smaller canvas since the menu is not an app window. */
 const SHOTS = [
   { name: "01-list", scene: "list", popup: null },
-  { name: "02-completed", scene: "completed", popup: null },
+  { name: "02-completed", scene: "inactive", popup: null },
   { name: "03-matrix", scene: "matrix", popup: null },
   { name: "04-editor", scene: "editor", popup: null },
   { name: "05-settings", scene: "settings", popup: null },
@@ -79,6 +79,7 @@ const SHOTS = [
   { name: "09-tray", page: "tray" },
   { name: "10-editor-mobile", page: "editor", width: 390, height: 844 },
   { name: "11-settings-mobile", page: "settings", scene: "settings", width: 390, height: 844 },
+  { name: "12-update", page: "update", width: 440, height: 264 },
 ];
 
 const filters = process.argv.slice(2);
@@ -291,14 +292,12 @@ try {
       const width = shot.width ?? (shot.page === "tray" ? TRAY_W : APP_W);
       const height = shot.height ?? (shot.page === "tray" ? TRAY_H : APP_H);
       const url =
-        shot.page === "editor" || shot.page === "settings"
+        shot.page && shot.page !== "main"
           ? `${ORIGIN}/_shots/${shot.page}.html?lang=${lang}`
           : shot.page === "main"
             ? `${ORIGIN}/_shots/index.html?scene=${shot.scene}&lang=${lang}`
-            : shot.page === "tray"
-              ? `${ORIGIN}/_shots/tray.html?lang=${lang}`
-              : `${ORIGIN}/_shots/shell.html?scene=${shot.scene}&lang=${lang}` +
-                (shot.popup ? `&popup=${shot.popup}` : "");
+            : `${ORIGIN}/_shots/shell.html?scene=${shot.scene}&lang=${lang}` +
+              (shot.popup ? `&popup=${shot.popup}` : "");
 
       await cdp.call(
         "Emulation.setDeviceMetricsOverride",
@@ -396,7 +395,7 @@ try {
             const close = doc.querySelector(".editor-close")?.getBoundingClientRect();
             return Boolean(form && footer && header && close && header.top >= 0
               && close.left >= 0 && close.right <= doc.defaultView.innerWidth + 1
-              && doc.querySelectorAll("h2").length === 1 && !doc.querySelector(".caption")
+              && doc.querySelectorAll(".editor-head h1").length === 1 && !doc.querySelector(".caption")
               && form.scrollWidth <= form.clientWidth + 1
               && footer.top >= 0 && footer.bottom <= doc.defaultView.innerHeight + 1);
           })()`,
@@ -418,6 +417,24 @@ try {
             const body = doc.querySelector(".settings-body");
             const mobile = doc.defaultView.innerWidth <= 560;
             const switches = [...doc.querySelectorAll(".settings-check input")];
+            const behavior = doc.querySelector(".settings-behavior");
+            const switchRows = () => switches.map(input => input.closest("label").getBoundingClientRect());
+            function switchesFit() {
+              if (!behavior || switches.length !== 3 || !switches.every(input => input.closest("label")?.control === input)) return false;
+              const [first, second, third] = switchRows();
+              const center = box => box.left + box.width / 2;
+              const centered = box => Math.abs(center(box) - center(behavior.getBoundingClientRect())) <= 1;
+              if (mobile) return first.top < second.top && second.top < third.top && centered(third);
+              if (first.top !== second.top || second.top !== third.top) return false;
+              const originalWidth = behavior.style.inlineSize;
+              try {
+                behavior.style.inlineSize = "540px";
+                const [left, right, last] = switchRows();
+                return left.top === right.top && last.top > right.top && Math.abs(left.width - last.width) <= 1 && centered(last);
+              } finally {
+                behavior.style.inlineSize = originalWidth;
+              }
+            }
             const caption = doc.querySelector(".settings-position");
             const themes = [...doc.querySelectorAll(".settings-themes button")];
             const themeLabelsFit = themes.every(button => {
@@ -436,7 +453,7 @@ try {
               && body.scrollWidth <= body.clientWidth + 1
               && themes.length === 3 && themeLabelsFit
               && (!mobile || themes.every(button => !button.querySelector("span").getClientRects().length))
-              && switches.length === 2 && switches.every(input => input.closest("label")?.control === input)
+              && switchesFit()
               && (mobile ? doc.defaultView.getComputedStyle(caption).justifyContent === "center"
                 : body.scrollHeight <= body.clientHeight + 1));
           })()`,
@@ -455,6 +472,50 @@ try {
       );
       const filename = `${shot.name}.${lang}.png`;
       const written = writeScreenshot(join(outDir, filename), Buffer.from(data, "base64"));
+
+      if (shot.scene === "inactive" || shot.scene === "editor" || shot.page === "editor") {
+        const { result } = await cdp.call(
+          "Runtime.evaluate",
+          {
+            expression: `(async () => {
+              const frame = document.querySelector(${JSON.stringify(shot.scene === "inactive" ? "#app-frame" : "#popup-frame")});
+              const doc = frame?.contentDocument ?? document;
+              const paint = () => new Promise((resolve) => requestAnimationFrame(resolve));
+              if (${shot.scene === "inactive"}) {
+                const disabled = doc.querySelector('section[aria-labelledby$="-disabled"]');
+                const completed = doc.querySelector('section[aria-labelledby$="-completed"]');
+                const row = disabled?.querySelector(".row");
+                const enable = row?.querySelector(".enable");
+                if (!enable || disabled.querySelectorAll(".row").length !== 1 || doc.querySelector('.row [role="switch"]') ||
+                  completed?.querySelectorAll(".row").length !== 3 || completed.querySelector(".enable")) return false;
+                enable.click();
+                await paint();
+                if (row.isConnected || completed.querySelectorAll(".row").length !== 3) return false;
+                doc.querySelector('.seg-btn[id$="-active"]').click();
+                await paint();
+                return !!doc.querySelector('[data-reminder-id="' + CSS.escape(row.dataset.reminderId) + '"]');
+              }
+              const disable = doc.querySelector(".footer .disable-reminder");
+              const remove = disable?.previousElementSibling;
+              if (!remove?.matches(".delete")) return false;
+              const disableRect = disable.getBoundingClientRect();
+              const deleteRect = remove.getBoundingClientRect();
+              if (disableRect.left < deleteRect.right || Math.abs(disableRect.top - deleteRect.top) > 1) return false;
+              let disabledThenClosed = false;
+              doc.defaultView.addEventListener("shots-window-closed", ({ detail }) => {
+                disabledThenClosed = detail?.command === "SetEnabled" && detail.args[1] === false;
+              }, { once: true });
+              disable.click();
+              await paint();
+              return disabledThenClosed;
+            })()`,
+            awaitPromise: true,
+            returnByValue: true,
+          },
+          sessionId,
+        );
+        if (!result.value) throw new Error(`${filename}: reminder status action failed`);
+      }
 
       // Dismissing a card fits the window to the cards that remain and keeps
       // its bottom edge, so it shrinks back into the corner.

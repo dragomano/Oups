@@ -1,6 +1,6 @@
 // Renders Lucide icons (lucide-static) to PNGs for the native tray menu.
-// The tray menu is a Rust menu, so icons must be rasterized and embedded
-// (include_bytes! in src-tauri/src/tray.rs). Run: pnpm tray-icons
+// The tray menu is native, so icons must be rasterized and embedded
+// (see desktop/windows.go). Run: pnpm tray-icons
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const outDir = join(root, "src-tauri", "icons", "menu");
+const outDir = join(root, "desktop", "assets", "menu");
 const lucide = join(root, "node_modules", "lucide-static", "icons");
 
 // Neutral gray reads on both light and dark native menus.

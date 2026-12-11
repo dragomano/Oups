@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
-  import { listen } from "@tauri-apps/api/event";
+  import { desktopWindow, listen } from "./lib/desktop";
   import ReminderEditor from "./components/ReminderEditor.svelte";
   import { api, type Reminder } from "./lib/api";
   import { loadLocale } from "./lib/i18n.svelte";
@@ -21,11 +20,11 @@
 
   onMount(() => {
     const unlisten = listen("settings-changed", appearance);
-    void Promise.all([appearance(), api.getEditorReminder()]).then(([, draft]) => {
+    void Promise.all([appearance(), api.getEditorReminder(), api.prepareWindow()]).then(([, draft]) => {
       reminder = draft;
       ready = true;
     });
-    return () => { void unlisten.then((stop) => stop()); };
+    return unlisten;
   });
 
   function fitContent(node: HTMLElement) {
@@ -41,6 +40,8 @@
 
 {#if ready}
   <div class="editor-window" use:fitContent>
-    <ReminderEditor {reminder} {nativeFrame} onClose={() => void getCurrentWebviewWindow().close()} />
+    <ReminderEditor {reminder} {nativeFrame} onClose={() => void desktopWindow.Close()} />
   </div>
 {/if}
+
+

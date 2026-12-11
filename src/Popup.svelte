@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
-  import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
+  import { desktopWindow } from "./lib/desktop";
   import { api, type PopupData, type Reminder, type SnoozeUnit } from "./lib/api";
   import { loadLocale, t } from "./lib/i18n.svelte";
   import { applyTheme } from "./lib/theme";
@@ -24,7 +24,7 @@
   const validDelay = $derived(isValidSnoozeCount(delayCount));
 
   onMount(async () => {
-    const s = await api.getSettings();
+    const [s] = await Promise.all([api.getSettings(), api.prepareWindow()]);
 
     applyTheme(s.theme, s.accent);
     await loadLocale(s.language);
@@ -68,7 +68,7 @@
   }
 
   function closeSelf() {
-    getCurrentWebviewWindow().close();
+    desktopWindow.Close();
   }
 
   async function applyChoice() {
@@ -277,41 +277,22 @@
     gap: 6px;
   }
 
-  /* The unit picker takes the slack; the count and action keep their width. */
+  /* Keep the snooze controls on one row at the popup's minimum width. */
   .delay-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: clamp(4.5em, 24%, 6em) minmax(0, 1fr) minmax(0, max-content);
     align-items: center;
     gap: 8px;
   }
 
-  .delay-row > :global(.select) {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .delay-row button {
-    flex: none;
-  }
-
-  .delay-row > :global(.number-field) {
-    flex: none;
-    width: 6em;
+  .delay-row > button {
+    white-space: normal;
   }
 
   .delay-error {
     margin: 0;
     color: var(--danger);
     font-size: 13px;
-  }
-
-  @media (max-width: 380px) {
-    .delay-row {
-      flex-wrap: wrap;
-    }
-
-    .delay-row button {
-      width: 100%;
-    }
   }
 
   /* The list alone scrolls, and only once it outgrows the fitted window. */
@@ -375,3 +356,4 @@
     color: var(--muted);
   }
 </style>
+

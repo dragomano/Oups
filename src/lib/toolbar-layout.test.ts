@@ -116,25 +116,21 @@ describe("chooseToolbarLayout", () => {
     // The subtracted pixels are the app frame (App.svelte: 6px gutter + 1px
     // card border per side) and the toolbar's own padding (14px per side),
     // plus 1px of slack.
-    const config = JSON.parse(
-      readFileSync(join(__dirname, "..", "..", "src-tauri", "tauri.conf.json"), "utf8"),
-    );
+    const config = JSON.parse(readFileSync(join(__dirname, "..", "..", "desktop/app.json"), "utf8"));
     const chrome = 6 * 2 + 1 * 2 + 14 * 2 + 1;
-    const available = config.app.windows[0].minWidth - chrome;
+    const available = config.window.minWidth - chrome;
     const layout = chooseToolbarLayout({ ...RU, available });
     expect(firstRowWidth({ ...RU, available }, layout)).toBeLessThanOrEqual(available);
   });
 
   it("fits the title strip into the narrowest window the app allows", () => {
     // The tabs and the caption buttons live in the title strip and are never
-    // dropped, so minWidth in tauri.conf.json has to cover them as well. The
+    // dropped, so minWidth in app.json has to cover them as well. The
     // subtracted pixels are the app frame (6px gutter + 1px card border per
     // side) and the strip's own padding (13px + 6px).
-    const config = JSON.parse(
-      readFileSync(join(__dirname, "..", "..", "src-tauri", "tauri.conf.json"), "utf8"),
-    );
+    const config = JSON.parse(readFileSync(join(__dirname, "..", "..", "desktop/app.json"), "utf8"));
     const chrome = 6 * 2 + 1 * 2 + 13 + 6;
-    const available = config.app.windows[0].minWidth - chrome;
+    const available = config.window.minWidth - chrome;
     const strip = row([STRIP.brand, STRIP.tabs, STRIP.caption], STRIP.gap);
     expect(strip).toBeLessThanOrEqual(available);
   });

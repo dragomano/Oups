@@ -7,39 +7,38 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "pnpm bundle:metadata && vite build",
-    "bundle:metadata": "node scripts/bundle-metadata.mjs",
+    "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsgo --tsconfig ./tsconfig.json",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check:all": "pnpm lint && pnpm check && pnpm test && cargo fmt --manifest-path src-tauri/Cargo.toml -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml",
-    "tauri": "tauri",
-    "dist": "tauri build --no-bundle && node scripts/dist.mjs",
+    "check:all": "pnpm lint && pnpm check && pnpm test && node scripts/check-go.mjs && go -C desktop vet ./... && go -C desktop test ./...",
+    "dist": "wails3 task portable",
     "demo": "node scripts/demo-data.mjs && biome check --write demo",
     "tray-icons": "node scripts/tray-icons.mjs",
-    "shots": "node _shots/capture.mjs"
+    "shots": "node _shots/capture.mjs",
+    "desktop:dev": "wails3 dev -config wails.dev.yml -port 9245",
+    "desktop:build": "wails3 task build",
+    "desktop:package": "wails3 task package"
   },
   "dependencies": {
-    "@lucide/svelte": "^1.82.0",
-    "@tauri-apps/api": "^2.12.5",
-    "@tauri-apps/plugin-dialog": "^2.8.4"
+    "@lucide/svelte": "^1.89.0",
+    "@wailsio/runtime": "3.1.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.9",
+    "@biomejs/biome": "^2.6.10",
     "@resvg/resvg-js": "^2.6.2",
-    "@sveltejs/vite-plugin-svelte": "^7.3.2",
-    "@tauri-apps/cli": "^2.12.6",
-    "@types/node": "^26.6.11",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/node": "^26.6.12",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "lucide-static": "^1.82.0",
+    "lucide-static": "^1.89.0",
     "pngjs": "^7.0.0",
-    "svelte": "^5.59.2",
-    "svelte-check": "^4.7.8",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
     "typescript": "~6.0.3",
-    "vite": "^8.4.0",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   }
 }

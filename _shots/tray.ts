@@ -5,30 +5,22 @@
 
 import "./freeze-clock";
 import "./no-motion";
+import aboutIcon from "../desktop/assets/32x32.png";
+import openIcon from "../desktop/assets/menu/app-window.png";
+import newIcon from "../desktop/assets/menu/bell-plus.png";
+import quitIcon from "../desktop/assets/menu/power.png";
+import settingsIcon from "../desktop/assets/menu/settings.png";
 import { loadLocale, t } from "../src/lib/i18n.svelte";
-import cargo from "../src-tauri/Cargo.toml?raw";
-import aboutIcon from "../src-tauri/icons/32x32.png";
-import openIcon from "../src-tauri/icons/menu/app-window.png";
-import newIcon from "../src-tauri/icons/menu/bell-plus.png";
-import quitIcon from "../src-tauri/icons/menu/power.png";
-import settingsIcon from "../src-tauri/icons/menu/settings.png";
-import conf from "../src-tauri/tauri.conf.json";
 import { readParams, runtime } from "./runtime";
 import { paint, ready } from "./wait";
 
 readParams();
 
-/** The version lives ONLY in Cargo.toml — the menu reads it from there too. */
-function appVersion(): string {
-  return cargo.match(/^version\s*=\s*"([^"]+)"/m)?.[1] ?? "";
-}
-
 type Item = { label: string; icon: string } | "separator";
 
 function menu(): Item[] {
-  const about = `${conf.productName} ${appVersion()}`;
   return [
-    { label: about, icon: aboutIcon },
+    { label: t("tray.about"), icon: aboutIcon },
     "separator",
     { label: t("tray.open"), icon: openIcon },
     { label: t("tray.new"), icon: newIcon },
@@ -58,15 +50,13 @@ function build() {
     const icon = document.createElement("img");
     icon.src = item.icon;
     icon.alt = "";
-    icon.width = 16;
-    icon.height = 16;
+    icon.width = 32;
+    icon.height = 32;
 
     const label = document.createElement("span");
     label.textContent = item.label;
 
     row.append(icon, label);
-    // One hovered row shows the menu is alive; "new" is the busiest action.
-    if (item.label === t("tray.new")) row.classList.add("hover");
     list.append(row);
   }
 
@@ -76,6 +66,7 @@ function build() {
 async function run() {
   await loadLocale(runtime.lang);
   build();
+  await Promise.all(Array.from(document.images, (icon) => icon.decode()));
   await paint();
   ready();
 }

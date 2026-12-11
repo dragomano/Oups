@@ -18,7 +18,7 @@ app itself.
 | File | Area |
 | --- | --- |
 | `01-list.ru.png` / `.en` | Reminder list, **Active** tab |
-| `02-completed.ru.png` / `.en` | Reminder list, **Completed** tab (finished and disabled) |
+| `02-completed.ru.png` / `.en` | **Inactive** tab with **Disabled** and **Completed** groups |
 | `03-matrix.ru.png` / `.en` | **Matrix** tab — the Eisenhower 2×2 grid |
 | `04-editor.ru.png` / `.en` | Reminder editor with the priority dropdown open |
 | `05-settings.ru.png` / `.en` | Settings: language, theme, accents, popup position |
@@ -28,6 +28,7 @@ app itself.
 | `09-tray.ru.png` / `.en` | The tray icon's context menu |
 | `10-editor-mobile.ru.png` / `.en` | Standalone editor at a phone-sized width, with compact monthly selection |
 | `11-settings-mobile.ru.png` / `.en` | Modal settings at a phone-sized width, with a fixed autosave note |
+| `12-update.ru.png` / `.en` | Localized update window showing a failed check |
 
 ## Notes
 
@@ -54,17 +55,14 @@ app itself.
   The narrow settings capture stacks the sections and keeps the autosave note visible.
 - `06-empty` is kept here for completeness but is deliberately left out of both
   top-level READMEs — an empty window is the first thing every user sees anyway.
-- `09-tray` is the one shot that mounts no Svelte component: the tray menu is
-  native UI, invisible to a browser harness. The page rebuilds it in DOM from
-  the real sources — labels through the app's own `t()`, the exact PNGs
-  embedded into the binary, the name/version from `tauri.conf.json` and
-  `Cargo.toml` — and paints only the Windows 11 menu chrome and the desktop
-  backdrop around it. If the menu structure, a label or an icon changes, the
-  shot regenerates from `_shots/tray.ts`; the chrome itself is a stand-in, not
-  a pixel copy of Windows.
+- `09-tray` depicts the light Windows tray menu in a 306×260 browser capture.
+  The layout follows the native Oups menu, with 32px icons and 40px rows.
+  `_shots/tray.ts` follows the order in `desktop/windows.go` and uses the app's
+  translations and embedded PNGs. Its first item is the localized `tray.about`
+  label; the name and version now live in the about dialog, not in the menu.
 - Each README shows only its own language: `README.md` links the `.en` files,
   `README.ru.md` links the `.ru` files.
-- Everything is captured in the light theme with the default blue accent.
+- App windows are captured in the light theme with the default blue accent.
 
 ## Regenerating
 

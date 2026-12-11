@@ -6,7 +6,7 @@ import type { Priority, Recurrence, Reminder } from "./api";
 
 /**
  * The files in demo/ are imported through the app's own JSON reader
- * (commands.rs::import_reminders), so they have to keep matching the shapes
+ * (Store.Import), so they have to keep matching the shapes
  * serde expects. A drift here silently drops records — the importer skips
  * anything that fails to parse — which is why it is worth a test.
  *
@@ -14,7 +14,7 @@ import type { Priority, Recurrence, Reminder } from "./api";
  * materializes them against the moment of import, which is what keeps a
  * checkout of any age importable as a live dataset. The behavioural checks
  * (everything lands in the future, quadrants stay populated) run in
- * commands.rs, next to the real resolution code.
+ * import.go, next to the real resolution code.
  */
 
 type DemoFile = { version: number; exportedAt: string; reminders: Reminder[] };
@@ -24,7 +24,7 @@ const UNITS = ["minutes", "hours", "days", "weeks", "months", "years"];
 const ABSOLUTE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/;
 const RELATIVE = /^[+-](\d+d)?(\d+h)?(\d+m)?$/;
 
-/** `"+2h"` / `"-6d19h"` / `"-30d"` — see src-tauri/src/relative.rs. */
+/** `"+2h"` / `"-6d19h"` / `"-30d"` — see desktop/internal/reminders/import.go. */
 function isRelative(value: string): boolean {
   return value.length > 1 && RELATIVE.test(value);
 }
@@ -75,7 +75,7 @@ describe.each(["ru", "en"] as const)("demo/reminders.%s.json", (lang) => {
   it("keeps every scheduling date relative so the dataset never goes stale", () => {
     // Absolute timestamps would rot in the repository: the next occurrence is
     // in the future only relative to the moment the file was written. The
-    // importer resolves these offsets at import time instead (relative.rs).
+    // importer resolves these offsets at import time instead (import.go).
     for (const r of file.reminders) {
       expect(isRelative(r.startAt), r.title).toBe(true);
       expect(isRelative(r.nextDue as string), r.title).toBe(true);

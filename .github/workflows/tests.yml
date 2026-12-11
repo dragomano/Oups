@@ -46,56 +46,43 @@ jobs:
       - name: Frontend build (vite)
         run: pnpm build
 
-  # The Rust suite runs on every platform the app is bundled for, so a
-  # platform-gated API (a Tauri method that only exists on Windows, for
-  # example) fails here instead of in the Build workflow. The runners match the
-  # bundle targets: Windows, Linux and macOS arm64.
-  rust:
-    name: Rust (${{ matrix.os }})
+  go:
+    name: Go (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
+    env:
+      # Match the GTK backend used by the Linux release build.
+      GOFLAGS: ${{ matrix.os == 'ubuntu-latest' && '-tags=gtk3' || '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+      - name: Setup Go
+        uses: actions/setup-go@v7
         with:
-          components: rustfmt, clippy
+          go-version: '1.26.x'
+          cache-dependency-path: desktop/go.sum
 
-      - name: Cache Rust build
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
-          key: ${{ matrix.os }}
-
-      # The Linux runners need the Tauri system libraries before cargo can
-      # build the webview bindings.
-      - name: Install Tauri system dependencies
+      - name: Install Linux system dependencies
         if: runner.os == 'Linux'
-        run: >-
-          sudo apt-get update && sudo apt-get install -y
-          libwebkit2gtk-4.1-dev build-essential curl wget file
-          libxdo-dev libssl-dev libayatana-appindicator3-dev
-          librsvg2-dev libfuse2
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev
 
-      # The bundle resources live next to the exe, so the folder has to be in
-      # place before cargo runs the build script that checks for it.
-      - name: Bundle locales
-        if: runner.os != 'Windows'
-        run: cp -r locales src-tauri/locales
+      - name: Format check (gofmt)
+        if: runner.os == 'Linux'
+        run: |
+          unformatted=$(gofmt -l desktop)
+          if [ -n "$unformatted" ]; then
+            printf '%s\n' "$unformatted"
+            exit 1
+          fi
 
-      - name: Format check (rustfmt)
-        run: cargo fmt -- --check
-        working-directory: src-tauri
+      - name: Static analysis (go vet)
+        run: go -C desktop vet ./...
 
-      - name: Lint (clippy, warnings are errors)
-        run: cargo clippy --all-targets -- -D warnings
-        working-directory: src-tauri
-
-      - name: Tests (cargo test)
-        run: cargo test
-        working-directory: src-tauri
+      - name: Go tests
+        run: go -C desktop test ./...

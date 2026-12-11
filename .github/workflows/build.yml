@@ -7,210 +7,148 @@ on:
       - 'v*'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build-windows:
-    name: Build Windows portable
-    runs-on: windows-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-        with:
-          version: 12
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache Rust build
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
-
-      - name: Install frontend dependencies
-        run: pnpm install --frozen-lockfile
-
-      # Optional compression: scripts/dist.mjs applies UPX automatically when
-      # it is on PATH. Packed binaries can trigger antivirus heuristics —
-      # remove this step to ship unpacked.
-      - name: Install UPX
-        run: choco install upx -y --no-progress
-
-      - name: Build portable zip (vite + tauri + staging)
-        run: pnpm dist
-
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: Oups_${{ github.ref_name }}_win64
-          path: dist/Oups_*_win64.zip
-          if-no-files-found: error
-
-      - name: Attach to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v3
-        with:
-          generate_release_notes: false
-          files: dist/Oups_*_win64.zip
-
-  build-macos:
-    name: Build macOS (${{ matrix.target }})
-    runs-on: ${{ matrix.os }}
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
-            target: aarch64-apple-darwin
-          # The Intel build cross-compiles on the arm64 runner: the macos-13
-          # label is no longer available.
-          - os: macos-latest
-            target: x86_64-apple-darwin
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+          - runner: windows-latest
+            target: windows-amd64
+            files: dist/*_windows.zip
+          - runner: macos-latest
+            target: darwin-arm64
+            files: |
+              dist/*.dmg
+              dist/*-update-darwin-*.zip
+          - runner: macos-15-intel
+            target: darwin-amd64
+            files: |
+              dist/*.dmg
+              dist/*-update-darwin-*.zip
+          - runner: ubuntu-latest
+            target: linux-amd64
+            files: |
+              dist/*.deb
+              dist/*.AppImage
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
         with:
           version: 12
 
-      - name: Setup Node
-        uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
 
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-go@v7
         with:
-          targets: ${{ matrix.target }}
+          go-version: '1.26.x'
+          cache-dependency-path: desktop/go.sum
 
-      - name: Cache Rust build
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
-          key: ${{ matrix.target }}
-
-      - name: Install frontend dependencies
-        run: pnpm install --frozen-lockfile
-
-      # The bundled .app needs the locales inside its resources; the app
-      # reads them from the bundle resource dir at runtime.
-      - name: Bundle locales
-        run: cp -r locales src-tauri/locales
-
-      - name: Build macOS app and dmg
-        run: pnpm tauri build --target ${{ matrix.target }}
-
-      - name: Check macOS bundle metadata
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
         run: |
-          app="src-tauri/target/${{ matrix.target }}/release/bundle/macos/Oups.app"
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev appstream
+          curl -fsSL https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage -o "$RUNNER_TEMP/appimagetool"
+          printf '%s  %s\n' ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0 "$RUNNER_TEMP/appimagetool" | sha256sum -c
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Install Wails CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build Windows portable archive
+        if: runner.os == 'Windows'
+        run: |
+          pnpm dist
+          $version = (Get-Content desktop/app.json -Raw | ConvertFrom-Json).version
+          if (!(Test-Path "dist/Oups_${version}_amd64_windows.zip")) { throw "Missing Windows package" }
+
+      - name: Build macOS and Linux packages
+        if: runner.os != 'Windows'
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+        run: pnpm desktop:package
+
+      - name: Verify macOS bundle and packages
+        if: runner.os == 'macOS'
+        run: |
+          version=$(node -p "require('./desktop/app.json').version")
+          arch=$(go env GOARCH)
+          app="dist/Oups.app"
           plist="$app/Contents/Info.plist"
           plutil -lint "$plist"
-          test "$(plutil -extract LSApplicationCategoryType raw -o - "$plist")" = "public.app-category.productivity"
-          test "$(plutil -extract NSHumanReadableCopyright raw -o - "$plist")" = "Copyright (c) 2026 Bugo. MIT license."
-          icon=$(plutil -extract CFBundleIconFile raw -o - "$plist")
-          test -s "$app/Contents/Resources/$icon"
+          test "$(plutil -extract CFBundleShortVersionString raw -o - "$plist")" = "$version"
+          codesign --verify --deep --strict "$app"
+          test -s "$app/Contents/Resources/icon.icns"
           test -s "$app/Contents/Resources/Credits.html"
           test -s "$app/Contents/Resources/ru.lproj/Credits.html"
           test -s "$app/Contents/Resources/screenshots/01-list.en.png"
           test -s "$app/Contents/Resources/LICENSE.txt"
+          test -s "dist/Oups_${version}_${arch}_macos.dmg"
+          test -s "dist/Oups-update-darwin-${arch}.zip"
 
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: Oups-macos-${{ matrix.target }}-${{ github.ref_name }}
-          path: src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
-          if-no-files-found: error
-
-      - name: Attach to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v3
-        with:
-          generate_release_notes: false
-          files: src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
-
-  build-linux:
-    name: Build Linux (deb + AppImage)
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-        with:
-          version: 12
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache Rust build
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
-
-      - name: Install Tauri system dependencies
-        run: >-
-          sudo apt-get update && sudo apt-get install -y
-          libwebkit2gtk-4.1-dev build-essential curl wget file
-          libxdo-dev libssl-dev libayatana-appindicator3-dev
-          librsvg2-dev libfuse2 appstream
-
-      - name: Install frontend dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Bundle locales
-        run: cp -r locales src-tauri/locales
-
-      - name: Build Linux packages (deb + AppImage)
-        run: pnpm tauri build
-
-      - name: Check Linux bundle metadata
+      - name: Verify Linux metadata and packages
+        if: runner.os == 'Linux'
         run: |
-          deb=$(find src-tauri/target/release/bundle/deb -maxdepth 1 -name '*.deb' -print -quit)
-          description=$(node -p 'const {bundle} = require("./src-tauri/tauri.conf.json"); [bundle.shortDescription, bundle.longDescription].join("\n ")')
-          test "$(dpkg-deb --field "$deb" Description)" = "$description"
+          version=$(node -p "require('./desktop/app.json').version")
+          deb="dist/oups_${version}_amd64.deb"
+          test -s "dist/Oups_${version}_amd64.AppImage"
           extracted="$RUNNER_TEMP/oups-deb"
           dpkg-deb --extract "$deb" "$extracted"
           appstreamcli validate --no-net "$extracted/usr/share/metainfo/com.toster.oups.metainfo.xml"
           test -s "$extracted/usr/share/applications/Oups.desktop"
-          test -s "$extracted/usr/share/icons/hicolor/128x128/apps/scheduler.png"
           test -s "$extracted/usr/share/doc/oups/copyright"
-          appdir="src-tauri/target/release/bundle/appimage/Oups.AppDir"
-          appstreamcli validate --no-net "$appdir/usr/share/metainfo/com.toster.oups.metainfo.xml"
-          test -s "$appdir/usr/share/doc/oups/copyright"
+          appstreamcli validate --no-net "dist/Oups.AppDir/usr/share/metainfo/com.toster.oups.metainfo.xml"
 
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7
         with:
-          name: Oups-linux-${{ github.ref_name }}
-          path: |
-            src-tauri/target/release/bundle/deb/*.deb
-            src-tauri/target/release/bundle/appimage/*.AppImage
+          name: Oups-${{ matrix.target }}
+          path: ${{ matrix.files }}
           if-no-files-found: error
 
-      - name: Attach to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v3
+  publish:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Verify release version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: test "$TAG" = "v$(jq -r .version desktop/app.json)"
+
+      - uses: actions/download-artifact@v8
         with:
-          generate_release_notes: false
-          files: |
-            src-tauri/target/release/bundle/deb/*.deb
-            src-tauri/target/release/bundle/appimage/*.AppImage
+          pattern: Oups-*
+          path: dist
+          merge-multiple: true
+
+      - name: Publish packages and SHA-256 checksums
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          packages=(*.zip *.dmg *.deb *.AppImage)
+          sha256sum -- "${packages[@]}" > SHA256SUMS
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" --clobber "${packages[@]}" SHA256SUMS
+          else
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes "" "${packages[@]}" SHA256SUMS
+          fi
