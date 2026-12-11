@@ -264,6 +264,7 @@
     "open_release": "Otwórz stronę wydania"
   },
   "tray": {
+    "about": "O programie",
     "open": "Otwórz",
     "new": "Nowe przypomnienie",
     "quit": "Zakończ"

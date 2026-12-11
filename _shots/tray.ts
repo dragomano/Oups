@@ -5,7 +5,6 @@
 
 import "./freeze-clock";
 import "./no-motion";
-import conf from "../desktop/app.json";
 import aboutIcon from "../desktop/assets/32x32.png";
 import openIcon from "../desktop/assets/menu/app-window.png";
 import newIcon from "../desktop/assets/menu/bell-plus.png";
@@ -20,9 +19,8 @@ readParams();
 type Item = { label: string; icon: string } | "separator";
 
 function menu(): Item[] {
-  const about = `${conf.name} ${conf.version}`;
   return [
-    { label: about, icon: aboutIcon },
+    { label: t("tray.about"), icon: aboutIcon },
     "separator",
     { label: t("tray.open"), icon: openIcon },
     { label: t("tray.new"), icon: newIcon },

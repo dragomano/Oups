@@ -58,7 +58,8 @@ app itself.
 - `09-tray` depicts the light Windows tray menu in a 306×260 browser capture.
   The layout follows the native Oups menu, with 32px icons and 40px rows.
   `_shots/tray.ts` follows the order in `desktop/windows.go` and uses the app's
-  translations, embedded PNGs, and name and version from `desktop/app.json`.
+  translations and embedded PNGs. Its first item is the localized `tray.about`
+  label; the name and version now live in the about dialog, not in the menu.
 - Each README shows only its own language: `README.md` links the `.en` files,
   `README.ru.md` links the `.ru` files.
 - App windows are captured in the light theme with the default blue accent.

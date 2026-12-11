@@ -264,6 +264,7 @@
     "open_release": "Open Release Page"
   },
   "tray": {
+    "about": "About",
     "open": "Open",
     "new": "New reminder",
     "quit": "Quit"

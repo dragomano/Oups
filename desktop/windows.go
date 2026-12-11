@@ -248,7 +248,7 @@ func (s *Service) trayMenu() *application.Menu {
 		icon, _ := assets.ReadFile("assets/" + asset)
 		menu.Add(label).SetBitmap(icon).OnClick(func(*application.Context) { action() })
 	}
-	add(appInfo.Name+" "+appInfo.Version, trayAboutIcon, func() { _ = s.OpenExternal(appInfo.Repository) })
+	add(translate(dict, "tray.about"), trayAboutIcon, s.showAbout)
 	menu.AddSeparator()
 	add(translate(dict, "tray.open"), "menu/app-window.png", s.showMain)
 	add(translate(dict, "tray.new"), "menu/bell-plus.png", func() { s.showMain(); s.OpenEditor(nil, false) })
@@ -256,6 +256,21 @@ func (s *Service) trayMenu() *application.Menu {
 	menu.AddSeparator()
 	add(translate(dict, "tray.quit"), "menu/power.png", s.app.Quit)
 	return menu
+}
+
+// showAbout opens the Wails about dialog with the app icon, name, version and
+// description. A native message box cannot hold a clickable link, so the
+// GitHub page opens from its own button.
+func (s *Service) showAbout() {
+	dict := s.paths.locale(s.settingsSnapshot().Language)
+	icon, _ := assets.ReadFile("assets/icon.png")
+	dialog := s.app.Dialog.Question()
+	dialog.SetTitle(translate(dict, "tray.about"))
+	dialog.SetMessage(appInfo.Name + " " + appInfo.Version + "\n\n" + translate(dict, "distribution.summary"))
+	dialog.SetIcon(icon)
+	dialog.AddButton("GitHub").OnClick(func() { _ = s.OpenExternal(appInfo.Repository) })
+	dialog.AddButton(translate(dict, "window.close")).SetAsDefault().SetAsCancel()
+	dialog.Show()
 }
 
 func (s *Service) rebuildTray() {

@@ -262,6 +262,7 @@
     "open_release": "Release-Seite öffnen"
   },
   "tray": {
+    "about": "Über",
     "open": "Öffnen",
     "new": "Neue Erinnerung",
     "quit": "Beenden"
