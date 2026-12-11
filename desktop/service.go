@@ -189,7 +189,10 @@ func (s *Service) ImportReminders(ctx context.Context) (*int, error) {
 		AddFilter(translate(dict, "msg.import_filter_json"), "*.json").
 		AddFilter(translate(dict, "msg.import_filter_wise"), "*.dat").
 		AddFilter(translate(dict, "msg.import_filter_wrm"), "*.wrm").PromptForSingleSelection()
-	if err != nil || path == "" {
+	if dialogCancelled(err) || path == "" {
+		return nil, nil
+	}
+	if err != nil {
 		return nil, err
 	}
 	n, err := s.store.Import(path, reminders.Now(), translate(dict, "msg.wise_missing_date"))
@@ -202,11 +205,25 @@ func (s *Service) ImportReminders(ctx context.Context) (*int, error) {
 func (s *Service) ExportReminders(ctx context.Context) (*int, error) {
 	path, err := s.app.Dialog.SaveFile().AttachToWindow(callerWindow(ctx)).
 		SetFilename("reminders.json").AddFilter("JSON", "*.json").PromptForSingleSelection()
-	if err != nil || path == "" {
+	if dialogCancelled(err) || path == "" {
+		return nil, nil
+	}
+	if err != nil {
 		return nil, err
 	}
 	n, err := s.store.Export(path, reminders.Now())
 	return &n, err
+}
+
+// dialogCancelled reports whether the user closed a native file dialog without
+// a selection. Wails returns a plain error for this case and exports no
+// sentinel, so match its text.
+func dialogCancelled(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := strings.ToLower(err.Error())
+	return strings.Contains(msg, "cancelled by user") || strings.Contains(msg, "canceled by user")
 }
 
 func (s *Service) runScheduler() {
