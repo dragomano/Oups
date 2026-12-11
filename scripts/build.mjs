@@ -38,6 +38,7 @@ try {
             FileVersion: app.version,
             ProductVersion: app.version,
             CompanyName: app.author,
+            LegalCopyright: app.copyright,
             FileDescription: app.name,
           },
         },

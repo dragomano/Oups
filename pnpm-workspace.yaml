@@ -9,3 +9,4 @@ minimumReleaseAgeExclude:
   - vitest@5.1.0
   - svelte@5.59.1
   - '@wailsio/runtime@3.0.0'
+  - '@types/node@26.6.12'

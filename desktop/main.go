@@ -62,7 +62,7 @@ func run() error {
 	}
 	icon, _ := assets.ReadFile("assets/icon.png")
 	s.app = application.New(application.Options{
-		Name: appInfo.Name, Description: "Reminders with recurring schedules, snooze and priorities",
+		Name: appInfo.Name, Description: translate(embeddedEnglish(), "distribution.summary"),
 		Icon:     icon,
 		Assets:   application.AssetOptions{Handler: application.AssetFileServerFS(frontend)},
 		Services: []application.Service{application.NewService(s)},

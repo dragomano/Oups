@@ -10,6 +10,7 @@ const {
   identifier: id,
   version,
   author: authors,
+  copyright,
   license,
   repository,
 } = JSON.parse(read("desktop/app.json"));
@@ -152,6 +153,7 @@ writeFileSync(
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key>${tag("string", version)}
   <key>CFBundleShortVersionString</key>${tag("string", version)}
+  <key>NSHumanReadableCopyright</key>${tag("string", copyright)}
   <key>CFBundleIconFile</key><string>icon.icns</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>CFBundleLocalizations</key>
