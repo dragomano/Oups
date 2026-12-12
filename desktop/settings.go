@@ -19,6 +19,11 @@ type SettingsView struct {
 	AutostartEnabled bool `json:"autostartEnabled"`
 }
 
+var accents = []string{
+	"red", "coral", "orange", "gold", "amber", "lime", "green", "mint", "teal",
+	"aquamarine", "cyan", "azure", "blue", "indigo", "violet", "magenta", "pink", "crimson",
+}
+
 var popupCorners = []string{"top-left", "center-top", "top-right", "center-left", "center", "center-right", "bottom-left", "center-bottom", "bottom-right"}
 
 func (s *Service) validateSettings(settings Settings) Settings {
@@ -29,7 +34,7 @@ func (s *Service) validateSettings(settings Settings) Settings {
 	if !slices.Contains([]string{"system", "dark", "light"}, settings.Theme) {
 		settings.Theme = "system"
 	}
-	if !slices.Contains([]string{"red", "orange", "amber", "green", "teal", "cyan", "blue", "violet", "pink"}, settings.Accent) {
+	if !slices.Contains(accents, settings.Accent) {
 		settings.Accent = "blue"
 	}
 	if !slices.Contains(popupCorners, settings.PopupCorner) {

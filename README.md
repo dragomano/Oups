@@ -33,7 +33,7 @@ portable folder, macOS as .app and .dmg, and Linux as .deb and AppImage.
   1.x (`.dat`) and 2.x (`.wrm`).
 - Open the editor and settings in separate windows that fit the screen. The
   main window opens centered in the monitor's work area. Choose the system,
-  light or dark theme and one of nine accent colors. On Windows 11 the main
+  light or dark theme and one of eighteen accent colors. On Windows 11 the main
   window uses the Mica backdrop when available. An optional `oups.wav`
   beside the Windows EXE plays when a reminder fires.
 - Open the main window, create a reminder or open settings from the tray.

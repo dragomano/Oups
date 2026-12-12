@@ -1,8 +1,27 @@
 export type ThemeMode = "system" | "dark" | "light";
 
 export const THEMES: ThemeMode[] = ["system", "dark", "light"];
-// Wheel order, matching app.css: OKLCH L 0.55 / C 0.155, hue step 40°.
-export const ACCENTS = ["red", "orange", "amber", "green", "teal", "cyan", "blue", "violet", "pink"] as const;
+// Wheel order, matching app.css: OKLCH L 0.55 / C 0.155, hue step 20°.
+export const ACCENTS = [
+  "red",
+  "coral",
+  "orange",
+  "gold",
+  "amber",
+  "lime",
+  "green",
+  "mint",
+  "teal",
+  "aquamarine",
+  "cyan",
+  "azure",
+  "blue",
+  "indigo",
+  "violet",
+  "magenta",
+  "pink",
+  "crimson",
+] as const;
 
 export type Accent = (typeof ACCENTS)[number];
 

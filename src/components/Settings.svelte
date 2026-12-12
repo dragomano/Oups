@@ -36,13 +36,17 @@
   let popupCorner = $state(initial.popupCorner);
   let appliedLanguage = initial.language;
 
-  // Same systematic palette as app.css: OKLCH L 0.55 / C 0.155, hue step 40°.
+  // Same systematic palette as app.css: OKLCH L 0.55 / C 0.155, hue step 20°.
   const ACCENT_COLORS: Record<string, string> = {
-    red: "oklch(0.55 0.155 10)", orange: "oklch(0.55 0.155 50)",
-    amber: "oklch(0.55 0.155 90)", green: "oklch(0.55 0.155 130)",
-    teal: "oklch(0.55 0.155 170)", cyan: "oklch(0.55 0.155 210)",
-    blue: "oklch(0.55 0.155 250)", violet: "oklch(0.55 0.155 290)",
-    pink: "oklch(0.55 0.155 330)",
+    red: "oklch(0.55 0.155 10)", coral: "oklch(0.55 0.155 30)",
+    orange: "oklch(0.55 0.155 50)", gold: "oklch(0.55 0.155 70)",
+    amber: "oklch(0.55 0.155 90)", lime: "oklch(0.55 0.155 110)",
+    green: "oklch(0.55 0.155 130)", mint: "oklch(0.55 0.155 150)",
+    teal: "oklch(0.55 0.155 170)", aquamarine: "oklch(0.55 0.155 190)",
+    cyan: "oklch(0.55 0.155 210)", azure: "oklch(0.55 0.155 230)",
+    blue: "oklch(0.55 0.155 250)", indigo: "oklch(0.55 0.155 270)",
+    violet: "oklch(0.55 0.155 290)", magenta: "oklch(0.55 0.155 310)",
+    pink: "oklch(0.55 0.155 330)", crimson: "oklch(0.55 0.155 350)",
   };
   const THEMES = [
     { mode: "system", icon: Monitor }, { mode: "dark", icon: Moon }, { mode: "light", icon: Sun },
@@ -274,7 +278,7 @@
     grid-template-columns: repeat(9, minmax(0, 1fr));
     align-items: center;
     justify-items: center;
-    gap: 8px;
+    gap: 6px 8px;
     min-height: 34px;
     padding: 3px 2px;
   }

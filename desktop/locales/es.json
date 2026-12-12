@@ -219,14 +219,23 @@
   },
   "accent": {
     "red": "Rojo",
+    "coral": "Coral",
     "orange": "Naranja",
+    "gold": "Dorado",
     "amber": "Ámbar",
+    "lime": "Lima",
     "green": "Verde",
+    "mint": "Menta",
     "teal": "Verde azulado",
+    "aquamarine": "Aguamarina",
     "cyan": "Cian",
+    "azure": "Celeste",
     "blue": "Azul",
+    "indigo": "Índigo",
     "violet": "Violeta",
-    "pink": "Rosa"
+    "magenta": "Magenta",
+    "pink": "Rosa",
+    "crimson": "Carmesí"
   },
   "popup": {
     "snooze": "Posponer",

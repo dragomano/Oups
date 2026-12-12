@@ -38,34 +38,61 @@
 }
 
 /* Accent presets (<html data-accent="...">). Constant OKLCH L 0.55 / C 0.155,
-   hues every 40° starting at 10° (red). New presets must keep this grid —
-   never a random hex. */
+   hues every 20° starting at 10° (red), in wheel order. New presets must keep
+   this grid — never a random hex. */
 :root[data-accent="red"] {
   --accent: oklch(0.55 0.155 10);
+}
+:root[data-accent="coral"] {
+  --accent: oklch(0.55 0.155 30);
 }
 :root[data-accent="orange"] {
   --accent: oklch(0.55 0.155 50);
 }
+:root[data-accent="gold"] {
+  --accent: oklch(0.55 0.155 70);
+}
 :root[data-accent="amber"] {
   --accent: oklch(0.55 0.155 90);
+}
+:root[data-accent="lime"] {
+  --accent: oklch(0.55 0.155 110);
 }
 :root[data-accent="green"] {
   --accent: oklch(0.55 0.155 130);
 }
+:root[data-accent="mint"] {
+  --accent: oklch(0.55 0.155 150);
+}
 :root[data-accent="teal"] {
   --accent: oklch(0.55 0.155 170);
+}
+:root[data-accent="aquamarine"] {
+  --accent: oklch(0.55 0.155 190);
 }
 :root[data-accent="cyan"] {
   --accent: oklch(0.55 0.155 210);
 }
+:root[data-accent="azure"] {
+  --accent: oklch(0.55 0.155 230);
+}
 :root[data-accent="blue"] {
   --accent: oklch(0.55 0.155 250);
+}
+:root[data-accent="indigo"] {
+  --accent: oklch(0.55 0.155 270);
 }
 :root[data-accent="violet"] {
   --accent: oklch(0.55 0.155 290);
 }
+:root[data-accent="magenta"] {
+  --accent: oklch(0.55 0.155 310);
+}
 :root[data-accent="pink"] {
   --accent: oklch(0.55 0.155 330);
+}
+:root[data-accent="crimson"] {
+  --accent: oklch(0.55 0.155 350);
 }
 
 /* Dark palette, shared by [data-theme="dark"] and the system preference. */
