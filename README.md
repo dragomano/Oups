@@ -1,5 +1,10 @@
 # Oups
 
+[![Built with Wails](https://wails.io/img/wails-button-dark.svg)](https://wails.io)
+![Stack](https://skillicons.dev/icons?i=go,svelte,ts,vite)
+
+![Downloads](https://img.shields.io/github/downloads/dragomano/oups/total)
+
 **English** | [Русский](README.ru.md)
 
 Oups is a reminders app for Windows, macOS and Linux built with Go, Wails 3

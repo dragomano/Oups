@@ -1,5 +1,10 @@
 # Oups
 
+[![Built with Wails](https://wails.io/img/wails-button-dark.svg)](https://wails.io)
+![Stack](https://skillicons.dev/icons?i=go,svelte,ts,vite)
+
+![Downloads](https://img.shields.io/github/downloads/dragomano/oups/total)
+
 [English](README.md) | **Русский**
 
 Oups — приложение для напоминаний на Windows, macOS и Linux, написанное
