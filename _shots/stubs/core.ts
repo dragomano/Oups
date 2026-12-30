@@ -8,6 +8,7 @@ import ar from "../../desktop/locales/ar.json";
 import de from "../../desktop/locales/de.json";
 import en from "../../desktop/locales/en.json";
 import es from "../../desktop/locales/es.json";
+import fr from "../../desktop/locales/fr.json";
 import pl from "../../desktop/locales/pl.json";
 import ru from "../../desktop/locales/ru.json";
 import uk from "../../desktop/locales/uk.json";
@@ -15,7 +16,7 @@ import type { Reminder } from "../../src/lib/api";
 import { activeReminders, inactiveReminders, popupReminders } from "../dataset";
 import { runtime } from "../runtime";
 
-const LOCALES: Record<string, Record<string, unknown>> = { ar, de, en, es, pl, ru, uk };
+const LOCALES: Record<string, Record<string, unknown>> = { ar, de, en, es, fr, pl, ru, uk };
 
 /** The display name, from the same source the app reads it from. */
 const APP_NAME = appInfo.name;

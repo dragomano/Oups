@@ -46,7 +46,7 @@ portable folder, macOS as .app and .dmg, and Linux as .deb and AppImage.
   while scheduling continues. Open the window again from the tray or by
   launching Oups. Optional sign-in startup runs in the tray. After moving the
   program, turn autostart off and back on in Settings to update its path.
-- Choose English, German, Spanish, Polish, Russian, Ukrainian or Arabic.
+- Choose English, German, Spanish, French, Polish, Russian, Ukrainian or Arabic.
   On first launch, Oups selects the system language if available. The app
   reads translations from `locales/` and has an embedded English fallback.
 

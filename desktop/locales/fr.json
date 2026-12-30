@@ -1,0 +1,293 @@
+{
+  "meta": {
+    "code": "fr",
+    "name": "Français",
+    "dir": "ltr",
+    "plural_forms": {
+      "one": 0,
+      "many": 1,
+      "other": 1
+    }
+  },
+  "distribution": {
+    "summary": "Rappels récurrents, report des notifications et gestion des priorités",
+    "description": "Créez des rappels avec des notifications, des récurrences personnalisables, une option de report et quatre niveaux de priorité. Organisez vos rappels dans une liste ou une matrice d’Eisenhower, importez les données de Wise Reminder et conservez le tout sur votre appareil.",
+    "list": "Liste des rappels",
+    "matrix": "Matrice d’Eisenhower",
+    "editor": "Éditeur de rappels"
+  },
+  "a11y": {
+    "views": "Vues des rappels",
+    "actions": "Actions sur les rappels",
+    "loading": "Chargement des rappels",
+    "results": "Rappels trouvés : {n}",
+    "reminder_enabled": "Rappel activé",
+    "interval_count": "Intervalle de répétition"
+  },
+  "toolbar": {
+    "new": "Nouveau rappel",
+    "search": "Rechercher un rappel…",
+    "active": "Actifs",
+    "inactive": "Inactifs",
+    "matrix": "Matrice",
+    "settings": "Paramètres",
+    "import": "Importer",
+    "export": "Exporter"
+  },
+  "window": {
+    "minimize": "Réduire",
+    "maximize": "Agrandir",
+    "restore": "Restaurer",
+    "close": "Fermer"
+  },
+  "list": {
+    "empty_inactive": "Aucun rappel inactif",
+    "disabled_group": "Désactivés",
+    "completed_group": "Terminés",
+    "empty_title": "Aucun rappel pour le moment",
+    "empty_hint": "Cliquez sur « Nouveau rappel » pour créer votre premier rappel",
+    "no_match": "Aucun résultat",
+    "next_run": "Prochaine occurrence",
+    "snoozed": "Reporté",
+    "completed": "Terminé",
+    "overdue": "En retard",
+    "enable": "Activer",
+    "disable": "Désactiver",
+    "disabled": "Désactivé",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "duplicate": "Dupliquer",
+    "copy_suffix": "(copie)"
+  },
+  "priority": {
+    "low": "Basse",
+    "normal": "Normale",
+    "high": "Élevée",
+    "critical": "Critique",
+    "badge": {
+      "low": "Priorité basse",
+      "high": "Priorité élevée",
+      "critical": "Priorité critique"
+    },
+    "low_desc": "Tâches secondaires faciles à reporter",
+    "normal_desc": "Tâches courantes du quotidien",
+    "high_desc": "Influe sur le résultat et mérite d’être planifié",
+    "critical_desc": "Urgent et important, à faire maintenant",
+    "important": "important",
+    "not_important": "non important"
+  },
+  "rec": {
+    "once": "Une seule fois",
+    "daily": "Tous les jours",
+    "weekly": "Jours de la semaine",
+    "monthly": "Tous les mois",
+    "monthly_on": "Le {day} de chaque mois",
+    "yearly": "Tous les ans",
+    "yearly_on": "Chaque année le {date}",
+    "interval": "À intervalle régulier",
+    "monthly_on_multi": "Chaque mois les jours suivants : {days}"
+  },
+  "units": {
+    "minutes": "Minutes",
+    "hours": "Heures",
+    "days": "Jours",
+    "weeks": "Semaines",
+    "months": "Mois",
+    "years": "Ans"
+  },
+  "every_one": {
+    "minutes": "Toutes les minutes",
+    "hours": "Toutes les heures",
+    "days": "Tous les jours",
+    "weeks": "Toutes les semaines",
+    "months": "Tous les mois",
+    "years": "Tous les ans"
+  },
+  "every_many": {
+    "minutes": "minute|minutes",
+    "hours": "heure|heures",
+    "days": "jour|jours",
+    "weeks": "semaine|semaines",
+    "months": "mois|mois",
+    "years": "an|ans"
+  },
+  "weekdays_short": {
+    "1": "Lu",
+    "2": "Ma",
+    "3": "Me",
+    "4": "Je",
+    "5": "Ve",
+    "6": "Sa",
+    "7": "Di"
+  },
+  "weekdays_full": {
+    "1": "lundi",
+    "2": "mardi",
+    "3": "mercredi",
+    "4": "jeudi",
+    "5": "vendredi",
+    "6": "samedi",
+    "7": "dimanche"
+  },
+  "end": {
+    "never": "Sans fin",
+    "after": "Après",
+    "count_noun": "occurrence|occurrences",
+    "until": "Jusqu’à une date"
+  },
+  "date": {
+    "empty": "Aucune date sélectionnée",
+    "navigation": "Utilisez les touches fléchées pour avancer ou reculer d’un jour ou d’une semaine. Utilisez Page précédente et Page suivante pour changer de mois, et maintenez la touche Maj pour changer d’année. Appuyez sur Entrée pour sélectionner la date.",
+    "clear": "Effacer",
+    "today": "Aujourd’hui",
+    "prev_month": "Mois précédent",
+    "next_month": "Mois suivant"
+  },
+  "number": {
+    "increase": "Augmenter",
+    "decrease": "Diminuer"
+  },
+  "editor": {
+    "error_start_date": "Sélectionnez une date de début",
+    "new_title": "Nouveau rappel",
+    "edit_title": "Modifier le rappel",
+    "title_label": "Titre",
+    "title_placeholder": "Par exemple : sortir les poubelles",
+    "note_label": "Note",
+    "note_placeholder": "Détails facultatifs",
+    "date_label": "Date",
+    "time_label": "Heure",
+    "priority_label": "Priorité",
+    "recurrence_label": "Répétition",
+    "end_label": "Fin",
+    "day_of_month": "Jour du mois",
+    "month": "Mois",
+    "day": "Jour",
+    "every": "À intervalles de",
+    "every_m": "À intervalles de",
+    "every_f": "À intervalles de",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "error_title": "Saisissez un titre",
+    "error_weekdays": "Sélectionnez au moins un jour de la semaine",
+    "error_date": "Sélectionnez une date de fin",
+    "error_days": "Sélectionnez au moins un jour du mois",
+    "hint_past_start": "La date et l’heure sont déjà passées. Le rappel se déclenchera dès l’enregistrement.",
+    "hint_end_before_start": "La date de fin précède la date de début. Il n’y aura pas de prochaine occurrence.",
+    "hint_count_used_up": "Toutes les occurrences ont déjà eu lieu. Il n’y aura pas de prochaine occurrence."
+  },
+  "matrix": {
+    "empty": "Vide",
+    "overdue": "en retard",
+    "urgency": "urgence",
+    "importance": "importance",
+    "importance_low": "faible",
+    "importance_high": "forte",
+    "do": "Urgent et important",
+    "delegate": "Urgent et non important",
+    "schedule": "Important et non urgent",
+    "drop": "Ni urgent ni important"
+  },
+  "settings": {
+    "auto_update": "Activer les mises à jour automatiques",
+    "title": "Paramètres",
+    "group_appearance": "Apparence",
+    "language": "Langue",
+    "theme": "Thème",
+    "accent": "Couleur d’accentuation",
+    "group_notifications": "Notifications",
+    "popup_corner": "Position des rappels",
+    "group_behavior": "Comportement",
+    "close_to_tray": "Réduire dans la zone de notification à la fermeture",
+    "autostart": "Lancer au démarrage du système",
+    "applied_immediately": "Les modifications s’appliquent immédiatement",
+    "close": "Fermer"
+  },
+  "corner": {
+    "top_left": "En haut à gauche",
+    "center_top": "En haut au centre",
+    "top_right": "En haut à droite",
+    "center_left": "Au milieu à gauche",
+    "center": "Au centre",
+    "center_right": "Au milieu à droite",
+    "bottom_left": "En bas à gauche",
+    "center_bottom": "En bas au centre",
+    "bottom_right": "En bas à droite"
+  },
+  "theme": {
+    "system": "Système",
+    "dark": "Sombre",
+    "light": "Clair"
+  },
+  "accent": {
+    "red": "Rouge",
+    "coral": "Corail",
+    "orange": "Orange",
+    "gold": "Or",
+    "amber": "Ambre",
+    "lime": "Citron vert",
+    "green": "Vert",
+    "mint": "Menthe",
+    "teal": "Bleu canard",
+    "aquamarine": "Aigue-marine",
+    "cyan": "Cyan",
+    "azure": "Azur",
+    "blue": "Bleu",
+    "indigo": "Indigo",
+    "violet": "Violet",
+    "magenta": "Magenta",
+    "pink": "Rose",
+    "crimson": "Cramoisi"
+  },
+  "popup": {
+    "snooze": "Reporter",
+    "snooze_all": "Tout reporter",
+    "close": "Fermer",
+    "close_all": "Tout fermer",
+    "missed_title": "Rappels manqués",
+    "snooze_count": "Durée du report",
+    "snooze_unit": "Unité de temps",
+    "snooze_range": "Saisissez un nombre entier de {min} à {max}.",
+    "snooze_units": {
+      "minutes": "minute|minutes",
+      "hours": "heure|heures",
+      "days": "jour|jours",
+      "weeks": "semaine|semaines",
+      "months": "mois|mois"
+    }
+  },
+  "updates": {
+    "title": "Mise à jour",
+    "checking": "Recherche de mises à jour…",
+    "current": "Vous utilisez la dernière version d’Oups.",
+    "available": "Oups {version} est disponible. Ouvrez la page de cette version pour la télécharger.",
+    "check_failed": "Impossible de vérifier les mises à jour. Réessayez plus tard.",
+    "downloading": "Téléchargement d’Oups {version}…",
+    "ready": "Oups {version} est prêt à être installé. Redémarrez l’application pour appliquer la mise à jour.",
+    "restarting": "Redémarrage d’Oups…",
+    "download_failed": "Impossible de télécharger ou de préparer la mise à jour. Réessayez plus tard.",
+    "restart_failed": "Impossible de redémarrer Oups. Réessayez.",
+    "apply_failed": "Impossible d’installer la mise à jour. Réessayez plus tard.",
+    "restart": "Redémarrer et mettre à jour",
+    "retry": "Réessayer",
+    "open_release": "Ouvrir la page de la version"
+  },
+  "tray": {
+    "about": "À propos",
+    "open": "Ouvrir",
+    "new": "Nouveau rappel",
+    "quit": "Quitter"
+  },
+  "msg": {
+    "exported": "Rappels exportés : {n}",
+    "imported": "Rappels importés : {n}",
+    "wise_missing_date": "Importation Wise Reminder : le fichier .dat ne contient pas de prochaine date de déclenchement. Choisissez une date et activez ce rappel.",
+    "action_failed": "Échec de l’action : {err}",
+    "export_failed": "Échec de l’exportation : {err}",
+    "import_failed": "Échec de l’importation : {err}",
+    "import_filter_json": "JSON (format natif)",
+    "import_filter_wise": "Wise Reminder 1.x",
+    "import_filter_wrm": "Wise Reminder 2.x"
+  }
+}
