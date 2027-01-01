@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
+  import { fromAction } from "svelte/attachments";
   import { api, type LocaleInfo, type SettingsView } from "../lib/api";
   import { t, loadLocale } from "../lib/i18n.svelte";
   import { radioGroup } from "../lib/radio-group";
@@ -23,6 +24,7 @@
   } = $props();
 
   const id = $props.id();
+  const attachRadioGroup = fromAction(radioGroup, () => undefined);
   let dialog: HTMLDivElement;
   onMount(() => dialog?.focus({ preventScroll: true }));
 
@@ -121,7 +123,7 @@
           </div>
           <div class="settings-field settings-theme-field">
             <span>{t("settings.theme")}</span>
-            <div class="settings-themes" role="radiogroup" aria-label={t("settings.theme")} use:radioGroup>
+            <div class="settings-themes" role="radiogroup" aria-label={t("settings.theme")} {@attach attachRadioGroup}>
               {#each THEMES as item (item.mode)}
                 <button type="button" aria-label={t(`theme.${item.mode}`)} title={t(`theme.${item.mode}`)} role="radio" aria-checked={theme === item.mode} tabindex={theme === item.mode ? 0 : -1} onclick={() => pickTheme(item.mode)}>
                   <item.icon size={16} aria-hidden="true" /><span>{t(`theme.${item.mode}`)}</span>
@@ -131,7 +133,7 @@
           </div>
           <div class="settings-field">
             <span>{t("settings.accent")}</span>
-            <div class="settings-swatches" role="radiogroup" aria-label={t("settings.accent")} use:radioGroup>
+            <div class="settings-swatches" role="radiogroup" aria-label={t("settings.accent")} {@attach attachRadioGroup}>
               {#each ACCENTS as color (color)}
                 <button type="button" class="settings-swatch" style:--swatch={ACCENT_COLORS[color]}
                   title={t(`accent.${color}`)} aria-label={t(`accent.${color}`)} role="radio"

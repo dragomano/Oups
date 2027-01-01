@@ -100,7 +100,7 @@ remains, copy it alongside the database.
 
 ## Development
 
-Use Go 1.26+, Node.js 22.12+ or 24+, pnpm, and the Wails 3.0 CLI (`wails3` on PATH). Windows uses WebView2. macOS needs the Xcode command-line tools. On Debian/Ubuntu, the Linux build uses `build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev`.
+Use Go 1.26+, Node.js 22.12+ or 24+, pnpm, and the Wails 3.2.0 CLI (`wails3` on PATH). Windows uses WebView2. macOS needs the Xcode command-line tools. On Debian/Ubuntu, the Linux build uses `build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev`.
 
 ```sh
 pnpm install --frozen-lockfile

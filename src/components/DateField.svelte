@@ -242,15 +242,16 @@
         {#each weeks as week, row (row)}
           <div class="date-row" role="row">
             {#each week as date (date.getTime())}
-              {@const key = iso(fromDate(date))}
-              {@const active = isSame(date, selected)}
+              {const key = $derived(iso(fromDate(date)))}
+              {const active = $derived(isSame(date, selected))}
               <div
                 role="gridcell"
-                class="date-day"
-                class:outside={date.getMonth() !== viewMonth}
-                class:weekend={date.getDay() === 0 || date.getDay() === 6}
-                class:selected={active}
-                class:today={isSame(date, today)}
+                class={["date-day", {
+                  outside: date.getMonth() !== viewMonth,
+                  weekend: date.getDay() === 0 || date.getDay() === 6,
+                  selected: active,
+                  today: isSame(date, today),
+                }]}
                 data-date={key}
                 tabindex={key === cursor ? 0 : -1}
                 aria-selected={active}

@@ -107,7 +107,7 @@ Oups хранит базу в корне проекта и читает исхо
 
 ## Разработка
 
-Нужны Go 1.26+, Node.js 22.12+ или 24+, pnpm и Wails 3.0 (`wails3` в PATH). На Windows нужен WebView2, на macOS — инструменты командной строки Xcode. Для сборки на Debian/Ubuntu установите `build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev`.
+Нужны Go 1.26+, Node.js 22.12+ или 24+, pnpm и Wails CLI 3.2.0 (`wails3` в PATH). На Windows нужен WebView2, на macOS — инструменты командной строки Xcode. Для сборки на Debian/Ubuntu установите `build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev`.
 
 ```sh
 pnpm install --frozen-lockfile

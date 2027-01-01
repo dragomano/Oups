@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "svelte-check --tsgo --tsconfig ./tsconfig.json",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "vitest run",
@@ -24,21 +24,21 @@
     "desktop:package": "wails3 task package"
   },
   "dependencies": {
-    "@lucide/svelte": "^1.89.0",
-    "@wailsio/runtime": "3.1.0"
+    "@lucide/svelte": "^1.98.0",
+    "@wailsio/runtime": "3.2.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
+    "@biomejs/biome": "^2.6.12",
     "@resvg/resvg-js": "^2.6.2",
-    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@sveltejs/ts-content-mapper": "0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@types/node": "^26.6.12",
-    "@typescript/native": "npm:typescript@^7.0.2",
-    "lucide-static": "^1.89.0",
+    "lucide-static": "^1.98.0",
     "pngjs": "^7.0.0",
-    "svelte": "^5.60.2",
-    "svelte-check": "^4.7.9",
-    "typescript": "~6.0.3",
-    "vite": "^8.4.2",
+    "svelte": "^5.64.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "7.1.2",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }

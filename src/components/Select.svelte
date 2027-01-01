@@ -144,11 +144,10 @@
   });
 </script>
 
-<div class="select" class:priority={presentation === "priority"} bind:this={root}>
+<div class={["select", { priority: presentation === "priority" }]} bind:this={root}>
   <button
     type="button"
-    class="select-trigger"
-    class:picker-btn={presentation === "priority"}
+    class={["select-trigger", { "picker-btn": presentation === "priority" }]}
     role="combobox"
     disabled={!options.length}
     bind:this={trigger}
@@ -167,7 +166,7 @@
     {:else}
       <span class="select-value" lang={current.lang}>{current.label}</span>
     {/if}
-    <span class="select-chevron" class:open={open}>
+    <span class={["select-chevron", { open }]}>
       <ChevronDown size={16} aria-hidden="true" />
     </span>
   </button>
@@ -175,8 +174,7 @@
   {#if open}
     <div
       {id}
-      class="select-menu"
-      class:picker-menu={presentation === "priority"}
+      class={["select-menu", { "picker-menu": presentation === "priority" }]}
       role="listbox"
       aria-label={ariaLabel}
       bind:this={menu}
@@ -195,8 +193,7 @@
           lang={option.lang}
           aria-label={option.label}
           aria-describedby={option.description ? `${optionId(index)}-description` : undefined}
-          class="select-option"
-          class:active={index === cursor}
+          class={["select-option", { active: index === cursor }]}
           aria-selected={option.value === value}
           onmousedown={(event) => event.preventDefault()}
           onclick={() => choose(option.value)}

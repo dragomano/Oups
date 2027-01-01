@@ -95,8 +95,12 @@
   <button class="icon icon-settings" onclick={onSettings} title={t("toolbar.settings")} aria-label={t("toolbar.settings")}><Settings size={16} aria-hidden="true" /></button>
 {/snippet}
 
-<div class="toolbar" role="group" aria-label={t("a11y.actions")} class:search-below={layout.searchOwnRow}
-  class:hide-new={!layout.newLabel} class:hide-io={!layout.ioLabels} bind:this={bar}>
+<div
+  class={["toolbar", { "search-below": layout.searchOwnRow, "hide-new": !layout.newLabel, "hide-io": !layout.ioLabels }]}
+  role="group"
+  aria-label={t("a11y.actions")}
+  bind:this={bar}
+>
   {@render controls()}
 </div>
 <div class="probe" bind:this={probe} inert aria-hidden="true">

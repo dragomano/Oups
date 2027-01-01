@@ -155,7 +155,7 @@
       onExport={() => reportTransfer(api.exportReminders, "msg.exported", "msg.export_failed")}
     />
     <div class="sr-only" role="status">{status}</div>
-    <main bind:this={content} class="content" class:matrix={view === "matrix"} data-window-no-drag>
+    <main bind:this={content} class={["content", { matrix: view === "matrix" }]} data-window-no-drag>
       {#each views as tab (tab)}
         <div
           id={`${viewId}-panel-${tab}`}

@@ -34,8 +34,8 @@
       <ChevronDown size={18} strokeWidth={2.5} />
     {/if}
   </span>
-  <span class="body" class:closed={!inList} aria-hidden="true">
-    <span class="name" class:in-list={inList}>
+  <span class={["body", { closed: !inList }]} aria-hidden="true">
+    <span class={["name", { "in-list": inList }]}>
       {option.label}
       {#if inList}
         <span class="quad-hint">

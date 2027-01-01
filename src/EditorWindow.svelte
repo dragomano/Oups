@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { fromAction } from "svelte/attachments";
   import { desktopWindow, listen } from "./lib/desktop";
   import ReminderEditor from "./components/ReminderEditor.svelte";
   import { api, type Reminder } from "./lib/api";
@@ -39,7 +40,7 @@
 </script>
 
 {#if ready}
-  <div class="editor-window" use:fitContent>
+  <div class="editor-window" {@attach fromAction(fitContent)}>
     <ReminderEditor {reminder} {nativeFrame} onClose={() => void desktopWindow.Close()} />
   </div>
 {/if}

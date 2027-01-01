@@ -111,8 +111,7 @@
       {#each [1, 2, 3, 4, 5, 6, 7] as w (w)}
         <button
           type="button"
-          class="wd"
-          class:active={rec.weekdays.includes(w)}
+          class={["wd", { active: rec.weekdays.includes(w) }]}
           aria-label={t(`weekdays_full.${w}`)}
           aria-pressed={rec.weekdays.includes(w)}
           onclick={() => toggleWeekday(w)}
@@ -133,7 +132,7 @@
       <NumberField bind:value={rec.day} min={1} max={31} ariaLabel={t("editor.day")} />
     </div>
   {:else if rec.type === "interval"}
-    {@const n = rec.n || 1}
+    {const n = $derived(rec.n || 1)}
     <div class="inline">
       <span>{everyPrefix(rec.unit, n)}</span>
       <NumberField bind:value={rec.n} min={1} ariaLabel={t("a11y.interval_count")} />

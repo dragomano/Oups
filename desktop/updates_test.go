@@ -86,14 +86,15 @@ func TestGitHubUpdateRequiresMatchingSHA256(t *testing.T) {
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				switch r.URL.Path {
 				case "/repos/dragomano/Oups/releases/latest":
-					assets := []map[string]string{{"name": filename}}
+					assetURL := "http://" + r.Host + "/repos/dragomano/Oups/releases/assets/"
+					assets := []map[string]string{{"name": filename, "url": assetURL + "1"}}
 					if tc.checksums != "" {
 						assets = append(assets, map[string]string{
-							"name": "SHA256SUMS", "browser_download_url": "http://" + r.Host + "/checksum",
+							"name": "SHA256SUMS", "url": assetURL + "2",
 						})
 					}
 					_ = json.NewEncoder(w).Encode(map[string]any{"tag_name": "v0.4.0", "assets": assets})
-				case "/checksum":
+				case "/repos/dragomano/Oups/releases/assets/2":
 					_, _ = fmt.Fprint(w, tc.checksums)
 				default:
 					http.NotFound(w, r)

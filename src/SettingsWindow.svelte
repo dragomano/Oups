@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { fromAction } from "svelte/attachments";
   import { desktopWindow } from "./lib/desktop";
   import Settings from "./components/Settings.svelte";
   import { api, type LocaleInfo, type SettingsView } from "./lib/api";
@@ -33,7 +34,7 @@
 </script>
 
 {#if content}
-  <div use:fitContent>
+  <div {@attach fromAction(fitContent)}>
     <Settings {...content} {nativeFrame} onClose={() => void desktopWindow.Close()} />
   </div>
 {/if}

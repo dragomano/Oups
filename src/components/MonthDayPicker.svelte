@@ -62,8 +62,7 @@
     {#each Array.from({ length: count }, (_, index) => index + 1) as day (day)}
       <button
         type="button"
-        class="day"
-        class:active={days.includes(day)}
+        class={["day", { active: days.includes(day) }]}
         aria-label={`${t("editor.day_of_month")} ${day}`}
         aria-pressed={days.includes(day)}
         aria-disabled={days.length === 1 && days.includes(day) ? true : undefined}

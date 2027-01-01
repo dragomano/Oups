@@ -52,7 +52,7 @@
     <div class="seg" role="tablist" aria-label={t("a11y.views")}>
       {#each views as v, index (v.id)}
         <button
-          class="seg-btn"
+          class={["seg-btn", { active: view === v.id }]}
           type="button"
           role="tab"
           id={`${viewId}-tab-${v.id}`}
@@ -60,7 +60,6 @@
           tabindex={view === v.id ? 0 : -1}
           onkeydown={(event) => moveTab(event, index)}
           aria-selected={view === v.id}
-          class:active={view === v.id}
           onclick={() => (view = v.id)}
         >
           {t(v.label)}

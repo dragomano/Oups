@@ -54,7 +54,10 @@
   }
 </script>
 
-<li class="row" data-reminder-id={r.id} class:inactive class:overdue class:high={r.priority === "high" && !inactive} class:critical={r.priority === "critical" && !inactive}>
+<li
+  class={["row", { inactive, overdue, high: r.priority === "high" && !inactive, critical: r.priority === "critical" && !inactive }]}
+  data-reminder-id={r.id}
+>
   <span class="prio-icon prio-{r.priority}" title={t(`priority.${r.priority}`)} aria-hidden="true">
     {#if r.priority === "critical"}
       <ChevronsUp size={18} strokeWidth={2.5} />

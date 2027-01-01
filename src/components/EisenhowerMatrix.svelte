@@ -124,12 +124,11 @@
 {:else}
   <div class="matrix">
     {#each QUADRANTS as q (q)}
-        {@const meta = META[q]}
-        {@const Icon = meta.icon}
-        {@const items = groups[q]}
+        {const meta = $derived(META[q])}
+        {const Icon = $derived(meta.icon)}
+        {const items = $derived(groups[q])}
         <section
-          class="quad {meta.cls}"
-          class:drag-over={dragOverQuadrant === q}
+          class={["quad", meta.cls, { "drag-over": dragOverQuadrant === q }]}
           aria-labelledby={`${id}-${q}`}
           ondragover={(e) => handleDragOver(e, q)}
           ondragleave={(e) => handleDragLeave(e)}
@@ -146,11 +145,10 @@
           {:else}
             <ul class="q-list" role="list">
               {#each items as r (r.id)}
-                {@const due = dueText(r)}
+                {const due = $derived(dueText(r))}
                 <li
-                  class="q-item"
+                  class={["q-item", { dragging: draggedReminder?.id === r.id }]}
                   data-reminder-id={r.id}
-                  class:dragging={draggedReminder?.id === r.id}
                   draggable="true"
                   ondragstart={(e) => handleDragStart(e, r)}
                   ondragend={handleDragEnd}
@@ -178,7 +176,7 @@
                       {#if due.text}{t("list.next_run")}: {due.text}.{/if}
                     </span>
                     {#if due.text}
-                      <span class="qtime" class:overdue={due.overdue}>{due.text}</span>
+                      <span class={["qtime", { overdue: due.overdue }]}>{due.text}</span>
                     {/if}
                   </button>
                 </li>

@@ -9,6 +9,7 @@
   import ArrowUpLeft from "@lucide/svelte/icons/arrow-up-left";
   import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
   import Circle from "@lucide/svelte/icons/circle";
+  import { fromAction } from "svelte/attachments";
   import { t } from "../lib/i18n.svelte";
   import { radioGroup } from "../lib/radio-group";
 
@@ -34,9 +35,9 @@
   <span>{t("settings.popup_corner")}</span>
   <div class="settings-monitor">
     <div class="settings-screen">
-      <div class="settings-arrows" role="radiogroup" aria-label={t("settings.popup_corner")} dir="ltr" use:radioGroup={3}>
+      <div class="settings-arrows" role="radiogroup" aria-label={t("settings.popup_corner")} dir="ltr" {@attach fromAction(radioGroup, () => 3)}>
         {#each CORNERS as corner (corner)}
-          {@const CornerIcon = CORNER_ICONS[corner]}
+          {const CornerIcon = $derived(CORNER_ICONS[corner])}
           <button type="button" aria-label={cornerLabel(corner)} role="radio" aria-checked={value === corner}
             tabindex={value === corner ? 0 : -1} onclick={() => onchange(corner)}>
             <CornerIcon size={corner === "center" ? 10 : 20} aria-hidden="true" />

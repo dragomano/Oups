@@ -158,7 +158,7 @@
 {/snippet}
 
 {#if single}
-  <main class="wrap" class:high={isHigh && !isCritical} class:critical={isCritical}>
+  <main class={["wrap", { high: isHigh && !isCritical, critical: isCritical }]}>
     {#if isCritical}
       <div class="badge danger" id={`${id}-priority`}>{t("priority.badge.critical")}</div>
     {:else if isHigh}
@@ -182,7 +182,7 @@
     <h1 bind:this={heading} tabindex="-1">{title}</h1>
     <ul class="missed-list" role="list" bind:this={missedList}>
       {#each list as r (r.id)}
-        {@const closeLabel = `${t("popup.close")}: ${r.title}`}
+        {const closeLabel = $derived(`${t("popup.close")}: ${r.title}`)}
         <li>
           <div class="m-main">
             <h2 class="m-title">{r.title}</h2>
